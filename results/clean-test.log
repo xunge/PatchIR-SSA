@@ -1,0 +1,60 @@
+ok identical 0.201
+ok ssa 0.186
+ok blocks 0.204
+ok phi-order 0.193
+ok arith 0.242
+ok constant 0.276
+ok predicate 0.313
+ok callee 0.254
+ok arg 0.27
+ok offset 0.277
+ok split 0.265
+ok merge 0.26
+ok guard 0.292
+ok carried 0.285
+ok multi 0.272
+ok nested 0.273
+ok clone 0.284
+ok early 0.273
+ok remove-branch 0.264
+ok string 0.262
+ok new 0.348
+ok deleted 0.33
+ok switch 0.358
+ok flags 0.364
+ok repeat1 0.384
+ok repeat2 0.414
+ok large 0.703
+ok invalid 0.044
+ok bad-phi 0.044
+ok memory 0.454
+ok insert-first 0.482
+ok addrspace 0.526
+ok range 0.528
+ok attrs 0.553
+ok multiple 1.424
+ok atomic 0.812
+mapping /tmp/tmp.TrHtEINeFi/a/O0/addBinding.mapping.json
+/tmp/tmp.TrHtEINeFi/a/O0/addBinding. PHI 13 13 +19 -1
+mapping /tmp/tmp.TrHtEINeFi/a/O1/addBinding.mapping.json
+/tmp/tmp.TrHtEINeFi/a/O1/addBinding. PHI 15 15 +19 -7
+mapping /tmp/tmp.TrHtEINeFi/a/O2/addBinding.mapping.json
+/tmp/tmp.TrHtEINeFi/a/O2/addBinding. PHI 18 18 +16 -6
+mapping /tmp/tmp.TrHtEINeFi/a/O3/addBinding.mapping.json
+/tmp/tmp.TrHtEINeFi/a/O3/addBinding. PHI 19 29 +101 -12
+mapping /tmp/tmp.TrHtEINeFi/b/O0/addBinding.mapping.json
+/tmp/tmp.TrHtEINeFi/b/O0/addBinding. PHI 13 13 +19 -1
+mapping /tmp/tmp.TrHtEINeFi/b/O1/addBinding.mapping.json
+/tmp/tmp.TrHtEINeFi/b/O1/addBinding. PHI 15 15 +19 -7
+mapping /tmp/tmp.TrHtEINeFi/b/O2/addBinding.mapping.json
+/tmp/tmp.TrHtEINeFi/b/O2/addBinding. PHI 18 18 +16 -6
+mapping /tmp/tmp.TrHtEINeFi/b/O3/addBinding.mapping.json
+/tmp/tmp.TrHtEINeFi/b/O3/addBinding. PHI 19 29 +101 -12
+O0 20 pass
+O1 26 pass
+O2 22 pass
+O3 113 pass
+O0 20 pass
+O1 26 pass
+O2 22 pass
+O3 113 pass

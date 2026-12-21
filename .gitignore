@@ -1,0 +1,29 @@
+# CMake / Ninja 构建目录及源码目录内构建产物
+/build*/
+/cmake-build-*/
+/CMakeFiles/
+/CMakeCache.txt
+/cmake_install.cmake
+/build.ninja
+/.ninja_deps
+/.ninja_log
+/compile_commands.json
+/patchir
+/CMakeUserPresets.json
+
+# 本地运行输出和打包文件。保留 results/ 下的回归记录和验证报告。
+/output/
+*.zip
+
+# Python 测试及评估脚本
+__pycache__/
+*.py[cod]
+/.venv/
+/.pytest_cache/
+
+# 编辑器缓存和临时文件
+/.cache/clangd/
+/.idea/
+*.swp
+*~
+.DS_Store

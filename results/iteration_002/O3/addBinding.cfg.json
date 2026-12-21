@@ -1,0 +1,1889 @@
+{
+  "after": [
+    {
+      "depth": 0,
+      "idom": "",
+      "label": "r0",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r1",
+        "r2"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r0",
+      "label": "r1",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r0"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r26",
+        "r46"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r0",
+      "label": "r2",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r0"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r6",
+        "r3"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r2",
+      "label": "r3",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r2"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r4",
+        "r6"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r3",
+      "label": "r4",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r3"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r5",
+        "r6"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r4",
+      "label": "r5",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r4"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r7",
+        "r6"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r5",
+      "label": "r7",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r5"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r6",
+        "r8",
+        "new_r9"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r7",
+      "label": "r8",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r7"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r9",
+        "r6"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r8",
+      "label": "r9",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r8"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r46",
+        "r6"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r7",
+      "label": "new_r9",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r7"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r10",
+        "new_r15"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "new_r9",
+      "label": "r10",
+      "loop": "r10",
+      "post_idom": "r14",
+      "predecessors": [
+        "r14",
+        "new_r9"
+      ],
+      "roles": 1,
+      "scc_size": 5,
+      "successors": [
+        "r14",
+        "r11"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r10",
+      "label": "r11",
+      "loop": "r10",
+      "post_idom": "r14",
+      "predecessors": [
+        "r10"
+      ],
+      "roles": 0,
+      "scc_size": 5,
+      "successors": [
+        "r13",
+        "r12"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r11",
+      "label": "r12",
+      "loop": "r10",
+      "post_idom": "r14",
+      "predecessors": [
+        "r11"
+      ],
+      "roles": 0,
+      "scc_size": 5,
+      "successors": [
+        "r14",
+        "r13"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r11",
+      "label": "r13",
+      "loop": "r10",
+      "post_idom": "r14",
+      "predecessors": [
+        "r12",
+        "r11"
+      ],
+      "roles": 0,
+      "scc_size": 5,
+      "successors": [
+        "r14"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r10",
+      "label": "r14",
+      "loop": "r10",
+      "post_idom": "r25",
+      "predecessors": [
+        "r13",
+        "r12",
+        "r10"
+      ],
+      "roles": 6,
+      "scc_size": 5,
+      "successors": [
+        "r25",
+        "r10"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "new_r9",
+      "label": "new_r15",
+      "loop": "",
+      "post_idom": "new_r16",
+      "predecessors": [
+        "new_r9"
+      ],
+      "roles": 8,
+      "scc_size": 0,
+      "successors": [
+        "new_r16"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "new_r15",
+      "label": "new_r16",
+      "loop": "new_r16",
+      "post_idom": "new_r20",
+      "predecessors": [
+        "new_r21",
+        "new_r15"
+      ],
+      "roles": 1,
+      "scc_size": 6,
+      "successors": [
+        "new_r20",
+        "new_r17"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "new_r16",
+      "label": "new_r17",
+      "loop": "new_r16",
+      "post_idom": "new_r20",
+      "predecessors": [
+        "new_r16"
+      ],
+      "roles": 0,
+      "scc_size": 6,
+      "successors": [
+        "new_r19",
+        "new_r18"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "new_r17",
+      "label": "new_r18",
+      "loop": "new_r16",
+      "post_idom": "new_r20",
+      "predecessors": [
+        "new_r17"
+      ],
+      "roles": 0,
+      "scc_size": 6,
+      "successors": [
+        "new_r20",
+        "new_r19"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "new_r17",
+      "label": "new_r19",
+      "loop": "new_r16",
+      "post_idom": "new_r20",
+      "predecessors": [
+        "new_r18",
+        "new_r17"
+      ],
+      "roles": 0,
+      "scc_size": 6,
+      "successors": [
+        "new_r20"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "new_r16",
+      "label": "new_r20",
+      "loop": "new_r16",
+      "post_idom": "r46",
+      "predecessors": [
+        "new_r19",
+        "new_r18",
+        "new_r16"
+      ],
+      "roles": 4,
+      "scc_size": 6,
+      "successors": [
+        "r46",
+        "new_r21"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "new_r20",
+      "label": "new_r21",
+      "loop": "new_r16",
+      "post_idom": "r46",
+      "predecessors": [
+        "new_r20"
+      ],
+      "roles": 6,
+      "scc_size": 6,
+      "successors": [
+        "new_r46",
+        "new_r16"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r2",
+      "label": "r6",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r9",
+        "r8",
+        "r7",
+        "r5",
+        "r4",
+        "r3",
+        "r2"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r15",
+        "new_r32"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r6",
+      "label": "r15",
+      "loop": "r15",
+      "post_idom": "r19",
+      "predecessors": [
+        "r23",
+        "r6"
+      ],
+      "roles": 1,
+      "scc_size": 9,
+      "successors": [
+        "r19",
+        "r16"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r15",
+      "label": "r16",
+      "loop": "r15",
+      "post_idom": "r19",
+      "predecessors": [
+        "r15"
+      ],
+      "roles": 0,
+      "scc_size": 9,
+      "successors": [
+        "r18",
+        "r17"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r16",
+      "label": "r17",
+      "loop": "r15",
+      "post_idom": "r19",
+      "predecessors": [
+        "r16"
+      ],
+      "roles": 0,
+      "scc_size": 9,
+      "successors": [
+        "r19",
+        "r18"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r16",
+      "label": "r18",
+      "loop": "r15",
+      "post_idom": "r19",
+      "predecessors": [
+        "r17",
+        "r16"
+      ],
+      "roles": 0,
+      "scc_size": 9,
+      "successors": [
+        "r19"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r15",
+      "label": "r19",
+      "loop": "r15",
+      "post_idom": "r23",
+      "predecessors": [
+        "r18",
+        "r17",
+        "r15"
+      ],
+      "roles": 0,
+      "scc_size": 9,
+      "successors": [
+        "r23",
+        "r20"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r19",
+      "label": "r20",
+      "loop": "r15",
+      "post_idom": "r23",
+      "predecessors": [
+        "r19"
+      ],
+      "roles": 0,
+      "scc_size": 9,
+      "successors": [
+        "r22",
+        "r21"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r20",
+      "label": "r21",
+      "loop": "r15",
+      "post_idom": "r23",
+      "predecessors": [
+        "r20"
+      ],
+      "roles": 0,
+      "scc_size": 9,
+      "successors": [
+        "r23",
+        "r22"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r20",
+      "label": "r22",
+      "loop": "r15",
+      "post_idom": "r23",
+      "predecessors": [
+        "r21",
+        "r20"
+      ],
+      "roles": 0,
+      "scc_size": 9,
+      "successors": [
+        "r23"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r19",
+      "label": "r23",
+      "loop": "r15",
+      "post_idom": "r24",
+      "predecessors": [
+        "r22",
+        "r21",
+        "r19"
+      ],
+      "roles": 6,
+      "scc_size": 9,
+      "successors": [
+        "r24",
+        "r15"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r6",
+      "label": "new_r32",
+      "loop": "",
+      "post_idom": "new_r33",
+      "predecessors": [
+        "r6"
+      ],
+      "roles": 8,
+      "scc_size": 0,
+      "successors": [
+        "new_r33"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "new_r32",
+      "label": "new_r33",
+      "loop": "new_r33",
+      "post_idom": "new_r37",
+      "predecessors": [
+        "new_r42",
+        "new_r32"
+      ],
+      "roles": 1,
+      "scc_size": 10,
+      "successors": [
+        "new_r37",
+        "new_r34"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "new_r33",
+      "label": "new_r34",
+      "loop": "new_r33",
+      "post_idom": "new_r37",
+      "predecessors": [
+        "new_r33"
+      ],
+      "roles": 0,
+      "scc_size": 10,
+      "successors": [
+        "new_r36",
+        "new_r35"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "new_r34",
+      "label": "new_r35",
+      "loop": "new_r33",
+      "post_idom": "new_r37",
+      "predecessors": [
+        "new_r34"
+      ],
+      "roles": 0,
+      "scc_size": 10,
+      "successors": [
+        "new_r37",
+        "new_r36"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "new_r34",
+      "label": "new_r36",
+      "loop": "new_r33",
+      "post_idom": "new_r37",
+      "predecessors": [
+        "new_r35",
+        "new_r34"
+      ],
+      "roles": 0,
+      "scc_size": 10,
+      "successors": [
+        "new_r37"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "new_r33",
+      "label": "new_r37",
+      "loop": "new_r33",
+      "post_idom": "new_r41",
+      "predecessors": [
+        "new_r36",
+        "new_r35",
+        "new_r33"
+      ],
+      "roles": 0,
+      "scc_size": 10,
+      "successors": [
+        "new_r41",
+        "new_r38"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "new_r37",
+      "label": "new_r38",
+      "loop": "new_r33",
+      "post_idom": "new_r41",
+      "predecessors": [
+        "new_r37"
+      ],
+      "roles": 0,
+      "scc_size": 10,
+      "successors": [
+        "new_r40",
+        "new_r39"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "new_r38",
+      "label": "new_r39",
+      "loop": "new_r33",
+      "post_idom": "new_r41",
+      "predecessors": [
+        "new_r38"
+      ],
+      "roles": 0,
+      "scc_size": 10,
+      "successors": [
+        "new_r41",
+        "new_r40"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "new_r38",
+      "label": "new_r40",
+      "loop": "new_r33",
+      "post_idom": "new_r41",
+      "predecessors": [
+        "new_r39",
+        "new_r38"
+      ],
+      "roles": 0,
+      "scc_size": 10,
+      "successors": [
+        "new_r41"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "new_r37",
+      "label": "new_r41",
+      "loop": "new_r33",
+      "post_idom": "r46",
+      "predecessors": [
+        "new_r40",
+        "new_r39",
+        "new_r37"
+      ],
+      "roles": 4,
+      "scc_size": 10,
+      "successors": [
+        "r46",
+        "new_r42"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "new_r41",
+      "label": "new_r42",
+      "loop": "new_r33",
+      "post_idom": "r46",
+      "predecessors": [
+        "new_r41"
+      ],
+      "roles": 6,
+      "scc_size": 10,
+      "successors": [
+        "new_r44",
+        "new_r33"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r23",
+      "label": "r24",
+      "loop": "",
+      "post_idom": "r26",
+      "predecessors": [
+        "r23"
+      ],
+      "roles": 16,
+      "scc_size": 0,
+      "successors": [
+        "r26"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "new_r42",
+      "label": "new_r44",
+      "loop": "",
+      "post_idom": "r26",
+      "predecessors": [
+        "new_r42"
+      ],
+      "roles": 16,
+      "scc_size": 0,
+      "successors": [
+        "r26"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r14",
+      "label": "r25",
+      "loop": "",
+      "post_idom": "r26",
+      "predecessors": [
+        "r14"
+      ],
+      "roles": 16,
+      "scc_size": 0,
+      "successors": [
+        "r26"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "new_r21",
+      "label": "new_r46",
+      "loop": "",
+      "post_idom": "r26",
+      "predecessors": [
+        "new_r21"
+      ],
+      "roles": 16,
+      "scc_size": 0,
+      "successors": [
+        "r26"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r0",
+      "label": "r26",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "new_r46",
+        "r25",
+        "new_r44",
+        "r24",
+        "r1"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r27",
+        "r46"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r26",
+      "label": "r27",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r26"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r46",
+        "r28"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r27",
+      "label": "r28",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r27"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r34",
+        "r29"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r28",
+      "label": "r29",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r28"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r30",
+        "r33"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r29",
+      "label": "r30",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r29"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r46",
+        "r31"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r30",
+      "label": "r31",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r30"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r46",
+        "r32"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r31",
+      "label": "r32",
+      "loop": "",
+      "post_idom": "r33",
+      "predecessors": [
+        "r31"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r33"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r29",
+      "label": "r33",
+      "loop": "",
+      "post_idom": "r38",
+      "predecessors": [
+        "r32",
+        "r29"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r38"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r28",
+      "label": "r34",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r28"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r46",
+        "r35"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r34",
+      "label": "r35",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r34"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r36",
+        "r37"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r35",
+      "label": "r36",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r35"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r46"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r35",
+      "label": "r37",
+      "loop": "",
+      "post_idom": "r38",
+      "predecessors": [
+        "r35"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r38"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r28",
+      "label": "r38",
+      "loop": "",
+      "post_idom": "r40",
+      "predecessors": [
+        "r37",
+        "r33"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r40",
+        "r39"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r38",
+      "label": "r39",
+      "loop": "",
+      "post_idom": "r40",
+      "predecessors": [
+        "r38"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r40"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r38",
+      "label": "r40",
+      "loop": "",
+      "post_idom": "r43",
+      "predecessors": [
+        "r39",
+        "r38"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r41",
+        "r42"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r40",
+      "label": "r41",
+      "loop": "",
+      "post_idom": "r43",
+      "predecessors": [
+        "r40"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r43",
+        "r42"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r40",
+      "label": "r42",
+      "loop": "",
+      "post_idom": "r43",
+      "predecessors": [
+        "r41",
+        "r40"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r43"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r40",
+      "label": "r43",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r42",
+        "r41"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r46",
+        "r44"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r43",
+      "label": "r44",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r43"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r46",
+        "r45"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r44",
+      "label": "r45",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r44"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r46"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r0",
+      "label": "r46",
+      "loop": "",
+      "post_idom": "",
+      "predecessors": [
+        "r45",
+        "r44",
+        "r43",
+        "r36",
+        "r34",
+        "r31",
+        "r30",
+        "r27",
+        "r26",
+        "new_r41",
+        "new_r20",
+        "r9",
+        "r1"
+      ],
+      "roles": 16,
+      "scc_size": 0,
+      "successors": []
+    }
+  ],
+  "before": [
+    {
+      "depth": 0,
+      "idom": "",
+      "label": "r0",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r1",
+        "r2"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r0",
+      "label": "r1",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r0"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r26",
+        "r46"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r0",
+      "label": "r2",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r0"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r6",
+        "r3"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r2",
+      "label": "r3",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r2"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r4",
+        "r6"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r3",
+      "label": "r4",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r3"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r5",
+        "r6"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r4",
+      "label": "r5",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r4"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r7",
+        "r6"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r2",
+      "label": "r6",
+      "loop": "",
+      "post_idom": "r15",
+      "predecessors": [
+        "r9",
+        "r8",
+        "r7",
+        "r5",
+        "r4",
+        "r3",
+        "r2"
+      ],
+      "roles": 8,
+      "scc_size": 0,
+      "successors": [
+        "r15"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r5",
+      "label": "r7",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r5"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r6",
+        "r8",
+        "r10"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r7",
+      "label": "r8",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r7"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r9",
+        "r6"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r8",
+      "label": "r9",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r8"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r46",
+        "r6"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r7",
+      "label": "r10",
+      "loop": "r10",
+      "post_idom": "r14",
+      "predecessors": [
+        "r14",
+        "r7"
+      ],
+      "roles": 1,
+      "scc_size": 5,
+      "successors": [
+        "r14",
+        "r11"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r10",
+      "label": "r11",
+      "loop": "r10",
+      "post_idom": "r14",
+      "predecessors": [
+        "r10"
+      ],
+      "roles": 0,
+      "scc_size": 5,
+      "successors": [
+        "r13",
+        "r12"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r11",
+      "label": "r12",
+      "loop": "r10",
+      "post_idom": "r14",
+      "predecessors": [
+        "r11"
+      ],
+      "roles": 0,
+      "scc_size": 5,
+      "successors": [
+        "r14",
+        "r13"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r11",
+      "label": "r13",
+      "loop": "r10",
+      "post_idom": "r14",
+      "predecessors": [
+        "r12",
+        "r11"
+      ],
+      "roles": 0,
+      "scc_size": 5,
+      "successors": [
+        "r14"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r10",
+      "label": "r14",
+      "loop": "r10",
+      "post_idom": "r25",
+      "predecessors": [
+        "r13",
+        "r12",
+        "r10"
+      ],
+      "roles": 6,
+      "scc_size": 5,
+      "successors": [
+        "r25",
+        "r10"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r6",
+      "label": "r15",
+      "loop": "r15",
+      "post_idom": "r19",
+      "predecessors": [
+        "r23",
+        "r6"
+      ],
+      "roles": 1,
+      "scc_size": 9,
+      "successors": [
+        "r19",
+        "r16"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r15",
+      "label": "r16",
+      "loop": "r15",
+      "post_idom": "r19",
+      "predecessors": [
+        "r15"
+      ],
+      "roles": 0,
+      "scc_size": 9,
+      "successors": [
+        "r18",
+        "r17"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r16",
+      "label": "r17",
+      "loop": "r15",
+      "post_idom": "r19",
+      "predecessors": [
+        "r16"
+      ],
+      "roles": 0,
+      "scc_size": 9,
+      "successors": [
+        "r19",
+        "r18"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r16",
+      "label": "r18",
+      "loop": "r15",
+      "post_idom": "r19",
+      "predecessors": [
+        "r17",
+        "r16"
+      ],
+      "roles": 0,
+      "scc_size": 9,
+      "successors": [
+        "r19"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r15",
+      "label": "r19",
+      "loop": "r15",
+      "post_idom": "r23",
+      "predecessors": [
+        "r18",
+        "r17",
+        "r15"
+      ],
+      "roles": 0,
+      "scc_size": 9,
+      "successors": [
+        "r23",
+        "r20"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r19",
+      "label": "r20",
+      "loop": "r15",
+      "post_idom": "r23",
+      "predecessors": [
+        "r19"
+      ],
+      "roles": 0,
+      "scc_size": 9,
+      "successors": [
+        "r22",
+        "r21"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r20",
+      "label": "r21",
+      "loop": "r15",
+      "post_idom": "r23",
+      "predecessors": [
+        "r20"
+      ],
+      "roles": 0,
+      "scc_size": 9,
+      "successors": [
+        "r23",
+        "r22"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r20",
+      "label": "r22",
+      "loop": "r15",
+      "post_idom": "r23",
+      "predecessors": [
+        "r21",
+        "r20"
+      ],
+      "roles": 0,
+      "scc_size": 9,
+      "successors": [
+        "r23"
+      ]
+    },
+    {
+      "depth": 1,
+      "idom": "r19",
+      "label": "r23",
+      "loop": "r15",
+      "post_idom": "r24",
+      "predecessors": [
+        "r22",
+        "r21",
+        "r19"
+      ],
+      "roles": 6,
+      "scc_size": 9,
+      "successors": [
+        "r24",
+        "r15"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r23",
+      "label": "r24",
+      "loop": "",
+      "post_idom": "r26",
+      "predecessors": [
+        "r23"
+      ],
+      "roles": 16,
+      "scc_size": 0,
+      "successors": [
+        "r26"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r14",
+      "label": "r25",
+      "loop": "",
+      "post_idom": "r26",
+      "predecessors": [
+        "r14"
+      ],
+      "roles": 16,
+      "scc_size": 0,
+      "successors": [
+        "r26"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r0",
+      "label": "r26",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r25",
+        "r24",
+        "r1"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r27",
+        "r46"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r26",
+      "label": "r27",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r26"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r46",
+        "r28"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r27",
+      "label": "r28",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r27"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r34",
+        "r29"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r28",
+      "label": "r29",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r28"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r30",
+        "r33"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r29",
+      "label": "r30",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r29"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r46",
+        "r31"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r30",
+      "label": "r31",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r30"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r46",
+        "r32"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r31",
+      "label": "r32",
+      "loop": "",
+      "post_idom": "r33",
+      "predecessors": [
+        "r31"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r33"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r29",
+      "label": "r33",
+      "loop": "",
+      "post_idom": "r38",
+      "predecessors": [
+        "r32",
+        "r29"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r38"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r28",
+      "label": "r34",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r28"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r46",
+        "r35"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r34",
+      "label": "r35",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r34"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r36",
+        "r37"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r35",
+      "label": "r36",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r35"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r46"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r35",
+      "label": "r37",
+      "loop": "",
+      "post_idom": "r38",
+      "predecessors": [
+        "r35"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r38"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r28",
+      "label": "r38",
+      "loop": "",
+      "post_idom": "r40",
+      "predecessors": [
+        "r37",
+        "r33"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r40",
+        "r39"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r38",
+      "label": "r39",
+      "loop": "",
+      "post_idom": "r40",
+      "predecessors": [
+        "r38"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r40"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r38",
+      "label": "r40",
+      "loop": "",
+      "post_idom": "r43",
+      "predecessors": [
+        "r39",
+        "r38"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r41",
+        "r42"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r40",
+      "label": "r41",
+      "loop": "",
+      "post_idom": "r43",
+      "predecessors": [
+        "r40"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r43",
+        "r42"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r40",
+      "label": "r42",
+      "loop": "",
+      "post_idom": "r43",
+      "predecessors": [
+        "r41",
+        "r40"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r43"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r40",
+      "label": "r43",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r42",
+        "r41"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r46",
+        "r44"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r43",
+      "label": "r44",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r43"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r46",
+        "r45"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r44",
+      "label": "r45",
+      "loop": "",
+      "post_idom": "r46",
+      "predecessors": [
+        "r44"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": [
+        "r46"
+      ]
+    },
+    {
+      "depth": 0,
+      "idom": "r0",
+      "label": "r46",
+      "loop": "",
+      "post_idom": "",
+      "predecessors": [
+        "r45",
+        "r44",
+        "r43",
+        "r36",
+        "r34",
+        "r31",
+        "r30",
+        "r27",
+        "r26",
+        "r9",
+        "r1"
+      ],
+      "roles": 0,
+      "scc_size": 0,
+      "successors": []
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+round 0 matches 236
+round 1 matches 236
+fixed
+split_15_to_19 cost 30
+split_16_to_19 cost 24
+split_17_to_19 cost 26
+split_18_to_19 cost 24
+split_21_to_19 cost 22
+split_21_to_20 cost 30
+split_43_to_20 cost 46
+ssa_35_to_40 cost 32
+ssa_35_to_41 cost 34
+ssa_69_to_80 cost 32

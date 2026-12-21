@@ -1,0 +1,60 @@
+ok identical 0.09
+ok ssa 0.086
+ok blocks 0.112
+ok phi-order 0.137
+ok arith 0.151
+ok constant 0.225
+ok predicate 0.237
+ok callee 0.193
+ok arg 0.328
+ok offset 0.347
+ok split 0.462
+ok merge 0.44
+ok guard 0.397
+ok carried 0.407
+ok multi 0.449
+ok nested 0.401
+ok clone 0.407
+ok early 0.44
+ok remove-branch 0.424
+ok string 0.361
+ok new 0.29
+ok deleted 0.476
+ok switch 0.604
+ok flags 0.547
+ok repeat1 0.581
+ok repeat2 0.627
+ok large 0.914
+ok invalid 0.059
+ok bad-phi 0.065
+ok memory 0.8
+ok insert-first 0.813
+ok addrspace 0.651
+ok range 0.67
+ok attrs 0.636
+ok multiple 1.803
+ok atomic 0.723
+mapping /tmp/tmp.uBhy8Zy8kU/a/O0/addBinding.mapping.json
+/tmp/tmp.uBhy8Zy8kU/a/O0/addBinding. PHI 13 13 +19 -1
+mapping /tmp/tmp.uBhy8Zy8kU/a/O1/addBinding.mapping.json
+/tmp/tmp.uBhy8Zy8kU/a/O1/addBinding. PHI 15 15 +19 -7
+mapping /tmp/tmp.uBhy8Zy8kU/a/O2/addBinding.mapping.json
+/tmp/tmp.uBhy8Zy8kU/a/O2/addBinding. PHI 18 18 +16 -6
+mapping /tmp/tmp.uBhy8Zy8kU/a/O3/addBinding.mapping.json
+/tmp/tmp.uBhy8Zy8kU/a/O3/addBinding. PHI 19 29 +101 -12
+mapping /tmp/tmp.uBhy8Zy8kU/b/O0/addBinding.mapping.json
+/tmp/tmp.uBhy8Zy8kU/b/O0/addBinding. PHI 13 13 +19 -1
+mapping /tmp/tmp.uBhy8Zy8kU/b/O1/addBinding.mapping.json
+/tmp/tmp.uBhy8Zy8kU/b/O1/addBinding. PHI 15 15 +19 -7
+mapping /tmp/tmp.uBhy8Zy8kU/b/O2/addBinding.mapping.json
+/tmp/tmp.uBhy8Zy8kU/b/O2/addBinding. PHI 18 18 +16 -6
+mapping /tmp/tmp.uBhy8Zy8kU/b/O3/addBinding.mapping.json
+/tmp/tmp.uBhy8Zy8kU/b/O3/addBinding. PHI 19 29 +101 -12
+O0 20 pass
+O1 26 pass
+O2 22 pass
+O3 113 pass
+O0 20 pass
+O1 26 pass
+O2 22 pass
+O3 113 pass

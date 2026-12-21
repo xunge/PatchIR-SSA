@@ -1,0 +1,119 @@
+round 0 matches 254
+round 1 matches 254
+round 2 matches 254
+fixed
+split_6_to_9 cost 115
+split_7_to_9 cost 119
+split_10_to_9 cost 117
+split_22_to_9 cost 137
+split_10_to_15 cost 121
+split_67_to_20 cost 139
+split_67_to_21 cost 139
+split_22_to_32 cost 137
+split_23_to_32 cost 131
+split_67_to_41 cost 139
+split_67_to_42 cost 139
+split_47_to_44 cost 123
+split_47_to_46 cost 121
+round 0 matches 254
+round 1 matches 254
+round 2 matches 254
+round 3 matches 254
+fixed
+loop_10_to_16 cost 125
+round 0 matches 242
+round 1 matches 242
+round 2 matches 242
+fixed
+loop_15_to_16 cost 151
+round 0 matches 254
+round 1 matches 254
+round 2 matches 254
+round 3 matches 254
+fixed
+loop_10_to_33 cost 125
+round 0 matches 254
+round 1 matches 254
+round 2 matches 254
+fixed
+loop_15_to_33 cost 131
+ssa_31_to_35 cost 121
+ssa_32_to_34 cost 121
+ssa_82_to_151 cost 119
+ssa_82_to_152 cost 117
+ssa_83_to_153 cost 121
+ssa_84_to_149 cost 119
+ssa_84_to_152 cost 117
+ssa_86_to_150 cost 121
+ssa_93_to_160 cost 117
+sunk_85_to_160 cost 113
+improved sunk_85_to_160
+swap_43_with_45 cost 123
+round 0 matches 254
+round 1 matches 254
+round 2 matches 254
+round 3 matches 254
+fixed
+loops_10_16_15_33 cost 141
+round 0 matches 242
+round 1 matches 242
+round 2 matches 242
+round 3 matches 242
+fixed
+loops_15_16_10_33 cost 161
+split_6_to_9 cost 113
+split_7_to_9 cost 117
+split_10_to_9 cost 115
+split_22_to_9 cost 135
+split_10_to_15 cost 119
+split_67_to_20 cost 137
+split_67_to_21 cost 137
+split_22_to_32 cost 135
+split_23_to_32 cost 129
+split_67_to_41 cost 137
+split_67_to_42 cost 137
+split_47_to_44 cost 123
+split_47_to_46 cost 121
+round 0 matches 254
+round 1 matches 254
+round 2 matches 254
+round 3 matches 254
+fixed
+loop_10_to_16 cost 125
+round 0 matches 242
+round 1 matches 242
+round 2 matches 242
+fixed
+loop_15_to_16 cost 151
+round 0 matches 254
+round 1 matches 254
+round 2 matches 254
+round 3 matches 254
+fixed
+loop_10_to_33 cost 125
+round 0 matches 254
+round 1 matches 254
+round 2 matches 254
+fixed
+loop_15_to_33 cost 131
+ssa_31_to_35 cost 119
+ssa_32_to_34 cost 119
+ssa_82_to_151 cost 117
+ssa_82_to_152 cost 115
+ssa_83_to_153 cost 119
+ssa_84_to_149 cost 117
+ssa_84_to_152 cost 115
+ssa_86_to_150 cost 119
+swap_43_with_45 cost 123
+round 0 matches 254
+round 1 matches 254
+round 2 matches 254
+round 3 matches 254
+fixed
+loops_10_16_15_33 cost 141
+round 0 matches 242
+round 1 matches 242
+round 2 matches 242
+round 3 matches 242
+fixed
+loops_15_16_10_33 cost 161

@@ -1,0 +1,9 @@
+round 0 matches 361
+round 1 matches 361
+round 2 matches 361
+fixed
+split_25_to_26 cost 30
+split_68_to_27 cost 44
+split_25_to_28 cost 30
+split_29_to_28 cost 28
+latch_25_with_29 cost 40

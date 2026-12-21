@@ -1,0 +1,260 @@
+Lines tokens(const Diff &d, char sign) {
+  Lines out;
+  for (auto &l : d.lines)
+    if (l[0] == sign) {
+      for (size_t k = 1; k < l.size();) {
+        if (isspace((unsigned char)l[k])) {
+          k++;
+          continue;
+        }
+        size_t j = k++;
+        auto word = [](unsigned char c) {
+          return isalnum(c) || c == '_' || c == '%' || c == '@' || c == '.';
+        };
+        if (word(l[j]))
+          while (k < l.size() && word(l[k]))
+            k++;
+        out.push_back(l.substr(j, k - j));
+      }
+    }
+  return out;
+}
+int edits(const Diff &d) { return Diff(tokens(d, '-'), tokens(d, '+')).cost(); }
+Lines tokensForLine(const string &line) {
+  Lines l;
+  for (size_t k = 0; k < line.size(); k++)
+    if (line[k] == '%') {
+      auto end = line.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_",
+                                        k + 1);
+      l.push_back(line.substr(k, end - k));
+    }
+  return l;
+}
+struct Optimizer {
+  Matcher &ma;
+  Side &x, &y;
+  Lines l;
+  Map best;
+  int tried = 0, accepted = 0;
+  string path;
+  Optimizer(Matcher &m, Map initial, string p)
+      : ma(m), x(m.x), y(m.y), best(initial), path(p) {
+    x.assign({}, nullptr);
+    l = x.render(x.blocks);
+  }
+  Lines render(const Map &m) {
+    validateMap(m);
+    y.assign(m, &x);
+    return y.render(layout(x, y, m));
+  }
+  auto rank(const Map &m, const Diff &d) {
+    int confidence = 0, bb = 0, ssa = 0;
+    for (auto *b : y.blocks)
+      if (auto *a = lookup(m, b)) {
+        bb++;
+        confidence += ma.block(cast<BB>(a), b, m);
+      }
+    for (auto *i : y.ins)
+      if (auto *a = lookup(m, i)) {
+        ssa += !i->getType()->isVoidTy();
+        confidence += sunk(a, i, m) ? 40 : ma.inst(cast<Inst>(a), i, m);
+      }
+    return std::make_tuple(d.cost(), -confidence, -ssa, -bb, edits(d));
+  }
+  void run() {
+    for (int round = 0; round < 12; round++) {
+      Map m = best;
+      auto r = render(m);
+      Diff d(l, r);
+      auto score = rank(m, d);
+      if (!d.cost())
+        break;
+      auto attempt = [&](Map c, string label) {
+        for (auto it = c.begin(); it != c.end();) {
+          auto [b, a] = *it;
+          if (a->getValueID() != b->getValueID() && !sunk(a, b, c))
+            it = c.erase(it);
+          else
+            ++it;
+        }
+        auto next = render(c);
+        Diff alt(l, next);
+        validateDiff(l, next, alt);
+        tried++;
+        ma.log.push_back(label + " cost " + number(alt.cost()));
+        if (iterations && label.find("ssa") != 0)
+          save(path + number(round) + "_" + label + ".diff", join(alt.lines));
+        if (alt.cost() > std::get<0>(score))
+          return;
+        auto val = rank(c, alt);
+        if (val < score) {
+          score = val;
+          best = c;
+          ma.log.push_back("improved " + label);
+        }
+      };
+      for (auto *b : y.blocks)
+        if (!m.count(b) && !b->isEntryBlock()) {
+          for (auto *q : y.blocks)
+            if (m.count(q) && !q->isEntryBlock()) {
+              if (!is_contained(successors(q), b) &&
+                  !is_contained(successors(b), q) &&
+                  !is_contained(successors(ma.h.dom[b] ? ma.h.dom[b] : b), q))
+                continue;
+              Map c = m;
+              c[b] = c.at(q);
+              c.erase(q);
+              attempt(c, "split_" + number(y.id[q]) + "_to_" + number(y.id[b]));
+            }
+        }
+      if (level >= 2) {
+        // Re-solve both assignment problems with an entire loop pinned.
+        for (auto *b : y.blocks)
+          if (ma.h.header[b] == b && !m.count(b))
+            for (auto *a : x.blocks)
+              if (ma.g.header[a] == a &&
+                  sim(ma.g.loops[a], ma.h.loops[b], 100) >= 55) {
+                attempt(ma.run(a, b),
+                        "loop_" + number(x.id[a]) + "_to_" + number(y.id[b]));
+              }
+        Map inv;
+        for (auto &kv : m)
+          inv[kv.second] = kv.first;
+        std::set<string> touched;
+        for (auto &line : d.lines)
+          if (line[0] != ' ') {
+            for (auto &t : tokensForLine(line))
+              if (t[0] == '%')
+                touched.insert(t.substr(1));
+          }
+        int budget = 128;
+        for (auto *a : x.ins) {
+          if (a->getType()->isVoidTy() || !touched.count(a->getName().str()) ||
+              budget <= 0)
+            continue;
+          for (auto *b : y.ins) {
+            if (budget <= 0 || lookup(m, b) == a || ma.g.key[a] != ma.h.key[b])
+              continue;
+            if (ma.g.header[a->getParent()] &&
+                !same(m, ma.g.header[a->getParent()],
+                      ma.h.header[b->getParent()]))
+              continue;
+            auto *peer = dyn_cast_or_null<Inst>(lookup(inv, a));
+            auto *prior = dyn_cast_or_null<Inst>(lookup(m, b));
+            bool user = false;
+            for (auto *u : b->users())
+              if (auto *v = lookup(m, u))
+                user |= is_contained(a->users(), v);
+            bool related = same(m, a->getParent(), b->getParent());
+            if (!related && !user)
+              continue;
+            if (!related && (a->mayReadOrWriteMemory() || isa<CallBase>(a)))
+              continue;
+            if (ma.inst(a, b, m) < (related ? 22 : 20))
+              continue;
+            if (peer && prior && ma.inst(prior, peer, m) < 18)
+              continue;
+            Map c = m;
+            if (peer)
+              c.erase(peer);
+            if (peer && prior)
+              c[peer] = prior;
+            c[b] = a;
+            attempt(c, "ssa_" + number(x.id[a]) + "_to_" + number(y.id[b]));
+            budget--;
+          }
+        }
+      }
+      if (level >= 3) {
+        Map inverse;
+        for (auto &kv : m)
+          inverse[kv.second] = kv.first;
+        for (auto *a : x.ins)
+          if (isa<PHINode>(a) && !inverse.count(a))
+            for (auto *b : y.ins)
+              if (!m.count(b) && sunk(a, b, m)) {
+                Map c = m;
+                c[b] = a;
+                attempt(c,
+                        "sunk_" + number(x.id[a]) + "_to_" + number(y.id[b]));
+              }
+        // Symmetric merge: let either predecessor or successor supply the
+        // label.
+        for (auto *a : x.blocks)
+          if (!a->isEntryBlock() && !inverse.count(a))
+            for (auto *b : y.blocks)
+              if (!b->isEntryBlock() && m.count(b)) {
+                auto *q = cast<BB>(m.at(b));
+                if (!is_contained(successors(q), a) &&
+                    !is_contained(successors(a), q))
+                  continue;
+                Map c = m;
+                c[b] = a;
+                attempt(c,
+                        "merge_" + number(x.id[a]) + "_to_" + number(y.id[b]));
+              }
+      }
+      if (level >= 4) {
+        // Evaluate nearby competing labels and their effects on all references.
+        int remaining = 64;
+        for (auto *b : y.blocks)
+          if (!b->isEntryBlock() && m.count(b)) {
+            auto *a = cast<BB>(m.at(b));
+            if (ma.g.bag[a] == ma.h.bag[b])
+              continue;
+            for (auto *q : y.blocks)
+              if (y.id[q] > y.id[b] && m.count(q) && remaining > 0) {
+                auto *z = cast<BB>(m.at(q));
+                if (ma.h.header[b] != ma.h.header[q] ||
+                    sim(ma.g.bag[a], ma.h.bag[q], 100) < 45 ||
+                    sim(ma.g.bag[z], ma.h.bag[b], 100) < 45)
+                  continue;
+                Map c = m;
+                std::swap(c[b], c[q]);
+                remaining--;
+                attempt(c,
+                        "swap_" + number(y.id[b]) + "_with_" + number(y.id[q]));
+              }
+          }
+      }
+      if (level >= 5) {
+        // Two independent loop duplications can interact at a common exit.
+        vector<std::pair<BB *, BB *>> options;
+        for (auto *b : y.blocks)
+          if (ma.h.header[b] == b && !m.count(b))
+            for (auto *a : x.blocks)
+              if (ma.g.header[a] == a &&
+                  sim(ma.g.loops[a], ma.h.loops[b], 100) >= 55)
+                options.emplace_back(a, b);
+        int budget = 12;
+        for (auto [a, b] : options)
+          for (auto [p, q] : options)
+            if (a != p && y.id[b] < y.id[q] && budget > 0) {
+              budget--;
+              attempt(ma.run(a, b, p, q),
+                      "loops_" + number(x.id[a]) + "_" + number(y.id[b]) + "_" +
+                          number(x.id[p]) + "_" + number(y.id[q]));
+            }
+        // Let the last piece of a split chain inherit the earlier label.
+        for (auto *b : y.blocks)
+          if (!m.count(b) && ma.h.dom[b] && m.count(ma.h.dom[b])) {
+            auto *p = ma.h.dom[b];
+            if (p->isEntryBlock())
+              continue;
+            for (auto *q : successors(b))
+              if (m.count(q) && q != p && !q->isEntryBlock() &&
+                  ma.h.header[p] && ma.h.header[p] == ma.h.header[q] &&
+                  ma.h.back.count(q)) {
+                Map c = m;
+                std::swap(c[p], c[q]);
+                attempt(c, "latch_" + number(y.id[p]) + "_with_" +
+                               number(y.id[q]));
+              }
+          }
+      }
+      if (best == m)
+        break;
+      accepted++;
+    }
+  }
+};

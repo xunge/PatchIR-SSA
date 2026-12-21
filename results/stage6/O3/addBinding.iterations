@@ -1,0 +1,18 @@
+round 0 matches 254
+round 1 matches 254
+round 2 matches 254
+round 3 matches 254
+fixed
+split_6_to_9 cost 115
+split_7_to_9 cost 119
+split_10_to_9 cost 117
+split_22_to_9 cost 137
+split_10_to_15 cost 121
+split_67_to_20 cost 139
+split_67_to_21 cost 139
+split_22_to_32 cost 137
+split_23_to_32 cost 131
+split_67_to_41 cost 139
+split_67_to_42 cost 139
+split_47_to_44 cost 123
+split_47_to_46 cost 121

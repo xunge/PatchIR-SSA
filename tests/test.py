@@ -1,0 +1,94 @@
+from pathlib import Path
+import tempfile, subprocess, os, json, time, re
+binary=os.getenv('BIN','build/patchir')
+tmp=tempfile.TemporaryDirectory()
+root=Path(tmp.name)
+def audit(p):
+    a,b,d=[(p/f'f.patchir_{x}').read_bytes() for x in ['before','after','diff']]
+    lines=d.splitlines(True)
+    assert all(l[:1] in (b' ',b'+',b'-') for l in lines)
+    for sign,side in [(b'+',a),(b'-',b)]:
+        assert b''.join(l[1:] for l in lines if not l.startswith(sign))==side
+    assert json.loads((p/'f.validation.json').read_text())['status']=='pass'
+    return ''.join(l.decode() for l in lines if l[0]!=32)
+def case(name,a,b=None,expect='',bad=False):
+    p=root/name
+    p.mkdir()
+    for f,t in [('a',a),('b',a if b is None else b)]:
+        (p/f).write_text(t)
+    cmd=[binary,'--before',p/'a','--after',p/'b','--out-dir',p,'--verify','--dump-cfg','--dump-mapping']
+    start=time.monotonic()
+    proc=subprocess.run(cmd,capture_output=True,timeout=45)
+    if bad:
+        assert proc.returncode==1,proc
+    else:
+        assert proc.returncode==0,(name,proc.stderr)
+        diff=audit(p)
+        if expect: assert expect in diff,(name,expect,diff)
+        else: assert not diff,(name,diff)
+    print('ok',name,round(time.monotonic()-start,3),flush=True)
+    return p
+def fun(body,args='i32 %x'):
+    return 'define i32 @f('+args+') {\nentry:\n'+body+'\n}\n'
+a=fun('%t = add i32 %x, 1\nret i32 %t')
+case('identical',a)
+case('ssa',a,a.replace('%t','%other').replace('%x','%arg'))
+br=fun('%c = icmp eq i32 %x, 0\nbr i1 %c, label %yes, label %no\nyes:\nbr label %exit\nno:\nbr label %exit\nexit:\n%t = phi i32 [ 1, %yes ], [ 0, %no ]\nret i32 %t')
+case('blocks',br,br.replace('yes','foo').replace('no','bar'))
+case('phi-order',br,br.replace('[ 1, %yes ], [ 0, %no ]','[ 0, %no ], [ 1, %yes ]'))
+case('arith',a,a.replace('ret i32 %t','%u = mul i32 %t, 2\nret i32 %u'),'mul')
+case('constant',a,a.replace(', 1',', 2'),', 2')
+case('predicate',br,br.replace('eq','ne'),'icmp ne')
+call='declare i32 @g()\ndeclare i32 @h()\n'+fun('%t = call i32 @g()\nret i32 %t')
+case('callee',call,call.replace('call i32 @g','call i32 @h'),'@h')
+case('arg',a,a.replace('i32 %x)','i32 %x, i8 %more)'),'new_a1')
+gep='%S = type { i8, i32 }\n'+fun('%p = getelementptr inbounds %S, ptr %x, i32 0, i32 1\nret i32 0','ptr %x')
+case('offset',gep,gep.replace('i32 1','i32 0'),'ptr %a0, 4')
+split=a.replace('ret','br label %more\nmore:\nret')
+case('split',a,split,'br label')
+case('merge',split,a,'br label')
+loop=fun('''br label %head
+head:
+%i = phi i32 [ 0, %entry ], [ %n, %head ]
+%n = add i32 %i, 1
+%c = icmp ult i32 %n, %x
+br i1 %c, label %head, label %end
+end:
+ret i32 %n''')
+guard=loop.replace('%n, %head','%n, %step').replace('%n =','%k = icmp eq i32 %i, 7\nbr i1 %k, label %fail, label %step\nfail:\nret i32 2\nstep:\n%n =')
+case('guard',loop,guard,'ret i32 2')
+case('carried',loop,loop.replace('%i','%j'))
+multi=loop.replace('%n =','%j = phi i32 [ 1, %entry ], [ %i, %head ]\n%n =').replace('add i32 %i, 1','add i32 %i, %j')
+case('multi',multi,multi.replace('%j','%k'))
+nested=loop.replace('%n, %head','%n, %step').replace('%n =','br label %inner\ninner:\n%j = phi i32 [ 1, %head ], [ %u, %inner ]\n%u = add i32 %j, 1\n%k = icmp ult i32 %u, %x\nbr i1 %k, label %inner, label %step\nstep:\n%n =')
+case('nested',nested,nested.replace('inner','deep'))
+copy=loop[loop.index('head:'):loop.index('}')].replace('head','other').replace('end','done')
+copy=re.sub(r'%([inc])\b',r'%second\1',copy)
+case('clone',loop,loop.replace('br label %head','%go = icmp eq i32 %x, 0\nbr i1 %go, label %head, label %other').replace('}',copy+'}'),'phi i32')
+case('early',a,a.replace('%t =','%k = icmp eq i32 %x, 0\nbr i1 %k, label %fail, label %next\nfail:\nret i32 3\nnext:\n%t ='),'ret i32 3')
+case('remove-branch',br,a,'br i1')
+s='@s = private constant [2 x i8] c"ab"\n'+fun('%v = load i8, ptr @s\nret i32 0')
+case('string',s,s.replace('"ab"','"ac"'),'ac')
+case('new','',a,'define')
+case('deleted',a,'','define')
+sw=fun('switch i32 %x, label %b [ i32 1, label %a ]\na:\nret i32 1\nb:\nret i32 2')
+case('switch',sw,sw.replace('1, label','3, label'),'3, label')
+case('flags',a.replace('add','add nuw nsw'),a.replace('add','add nuw'),'nsw')
+p=case('repeat1',multi)
+q=case('repeat2',multi)
+for file in p.glob('f.*'):
+    if 'stats' not in file.name: assert file.read_bytes()==(q/file.name).read_bytes()
+large=fun('%t0 = add i32 %x, 0\n'+''.join(f'%t{i} = add i32 %t{i-1}, {i}\n' for i in range(1,1000))+'ret i32 %t999')
+case('large',large,large.replace(', 500\n',', 5000\n'),'5000')
+case('invalid',a,'bad ir',bad=True)
+case('bad-phi',br,br.replace(', [ 0, %no ]',''),bad=True)
+mem=fun('%v = load i32, ptr %a\n%w = load i32, ptr %b\nret i32 %v','ptr %a, ptr %b')
+case('memory',mem,mem.replace('ret i32 %v','ret i32 %w'),'ret i32 %v0_1')
+case('insert-first',a,a.replace('i32 %x)','i32 %unused, i32 %x)'),'new_a0')
+case('addrspace',fun('%v = addrspacecast ptr %x to ptr addrspace(1)\nret i32 0','ptr %x'))
+md=fun('%t = load i32, ptr %x, !range !0\nret i32 %t','ptr %x')+'!0 = !{i32 0, i32 4}\n'
+case('range',md,md.replace('i32 4','i32 8'),'i32 8')
+case('attrs',a.replace(') {',') #4 {')+'attributes #4 = { nounwind }\n',a.replace(') {',') #2 {')+'attributes #2 = { nounwind }\n')
+case('multiple',a+'define void @gone() {ret void}\n',a+'define void @added() {ret void}\n')
+assert (root/'multiple/gone.patchir_after').read_bytes()==(root/'multiple/added.patchir_before').read_bytes()==b''
+case('atomic',fun('%t = load atomic i32, ptr %p acquire, align 4\nret i32 %t','ptr %p'),fun('%t = load atomic volatile i32, ptr %p acquire, align 4\nret i32 %t','ptr %p'),'volatile')

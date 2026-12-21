@@ -1,0 +1,35 @@
+round 0 matches 239
+round 1 matches 239
+fixed
+split_11_to_12 cost 48
+split_13_to_12 cost 36
+split_25_to_12 cost 38
+split_17_to_21 cost 42
+split_18_to_21 cost 36
+split_19_to_21 cost 38
+split_20_to_21 cost 36
+split_23_to_21 cost 26
+improved split_23_to_21
+split_23_to_22 cost 34
+split_45_to_22 cost 58
+ssa_41_to_47 cost 40
+ssa_41_to_48 cost 42
+ssa_42_to_46 cost 40
+ssa_42_to_48 cost 40
+ssa_43_to_46 cost 42
+ssa_43_to_47 cost 40
+latch_17_with_23 cost 54
+split_11_to_12 cost 48
+split_13_to_12 cost 28
+split_25_to_12 cost 30
+split_21_to_22 cost 34
+split_45_to_22 cost 58
+split_13_to_23 cost 38
+split_21_to_23 cost 34
+split_24_to_23 cost 36
+ssa_41_to_47 cost 34
+ssa_41_to_48 cost 34
+ssa_42_to_46 cost 34
+ssa_42_to_48 cost 34
+ssa_43_to_46 cost 34
+ssa_43_to_47 cost 34

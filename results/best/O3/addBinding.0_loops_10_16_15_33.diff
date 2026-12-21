@@ -1,0 +1,373 @@
+ @addBinding.xmlNamespace = internal unnamed_addr constant [37 x i8] c"http://www.w3.org/XML/1998/namespace\00", align 16
+ @addBinding.xmlnsNamespace = internal unnamed_addr constant [30 x i8] c"http://www.w3.org/2000/xmlns/\00", align 16
+ define internal fastcc noundef i32 @addBinding(ptr nocapture noundef %a0, ptr noundef %a1, ptr noundef %a2, ptr noundef %a3, ptr nocapture noundef %a4) unnamed_addr nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" {
+ r0:
+   %v0_0 = load i8, ptr %a3, align 1
+   %v0_1 = icmp eq i8 %v0_0, 0
+   %v0_2 = load ptr, ptr %a1, align 8
+   %v0_3 = icmp eq ptr %v0_2, null
+   br i1 %v0_1, label %r1, label %r2
+ r1:
+   br i1 %v0_3, label %r26, label %r46
+ r2:
+   br i1 %v0_3, label %r6, label %r3
+ r3:
+   %v3_0 = load i8, ptr %v0_2, align 1
+   %v3_1 = icmp eq i8 %v3_0, 120
+   br i1 %v3_1, label %r4, label %r6
+ r4:
+   %v4_0 = addr.inbounds(ptr %v0_2, 1)
+   %v4_1 = load i8, ptr %v4_0, align 1
+   %v4_2 = icmp eq i8 %v4_1, 109
+   br i1 %v4_2, label %r5, label %r6
+ r5:
+   %v5_0 = addr.inbounds(ptr %v0_2, 2)
+   %v5_1 = load i8, ptr %v5_0, align 1
+   %v5_2 = icmp eq i8 %v5_1, 108
+   br i1 %v5_2, label %r7, label %r6
+ r6:
++  %new_v22_0 = addr.inbounds(ptr %a0, 456)
++  %new_v22_1 = load i8, ptr %new_v22_0, align 8
++  %new_v22_2 = icmp eq i8 %new_v22_1, 0
++  br i1 %new_v22_2, label %new_r23, label %new_r32
++new_r23:
++  %new_v23_0 = phi i64 [ %new_v31_1, %new_r31 ], [ 0, %r6 ]
++  %new_v23_1 = phi i8 [ %new_v31_3, %new_r31 ], [ %v0_0, %r6 ]
++  %new_v23_2 = phi i8 [ %new_v31_0, %new_r31 ], [ 1, %r6 ]
++  %new_v23_3 = phi i8 [ %new_v27_0, %new_r31 ], [ 1, %r6 ]
++  %new_v23_4 = icmp eq i8 %new_v23_3, 0
++  br i1 %new_v23_4, label %new_r27, label %new_r24
++new_r24:
++  %new_v24_0 = icmp ugt i64 %new_v23_0, 36
++  br i1 %new_v24_0, label %new_r26, label %new_r25
++new_r25:
++  %new_v25_0 = getelementptr inbounds [37 x i8], ptr @addBinding.xmlNamespace, i64 0, i64 %new_v23_0
++  %new_v25_1 = load i8, ptr %new_v25_0, align 1
++  %new_v25_2 = icmp eq i8 %new_v23_1, %new_v25_1
++  br i1 %new_v25_2, label %new_r27, label %new_r26
++new_r26:
++  br label %new_r27
++new_r27:
++  %new_v27_0 = phi i8 [ 0, %new_r23 ], [ %new_v23_3, %new_r25 ], [ 0, %new_r26 ]
++  %new_v27_1 = icmp eq i8 %new_v23_2, 0
++  br i1 %new_v27_1, label %new_r31, label %new_r28
++new_r28:
++  %new_v28_0 = icmp ugt i64 %new_v23_0, 29
++  br i1 %new_v28_0, label %new_r30, label %new_r29
++new_r29:
++  %new_v29_0 = getelementptr inbounds [30 x i8], ptr @addBinding.xmlnsNamespace, i64 0, i64 %new_v23_0
++  %new_v29_1 = load i8, ptr %new_v29_0, align 1
++  %new_v29_2 = icmp eq i8 %new_v23_1, %new_v29_1
++  br i1 %new_v29_2, label %new_r31, label %new_r30
++new_r30:
++  br label %new_r31
++new_r31:
++  %new_v31_0 = phi i8 [ 0, %new_r27 ], [ %new_v23_2, %new_r29 ], [ 0, %new_r30 ]
++  %new_v31_1 = add nuw nsw i64 %new_v23_0, 1
++  %new_v31_2 = getelementptr inbounds i8, ptr %a3, i64 %new_v31_1
++  %new_v31_3 = load i8, ptr %new_v31_2, align 1
++  %new_v31_4 = icmp eq i8 %new_v31_3, 0
++  br i1 %new_v31_4, label %new_r43, label %new_r23
++new_r32:
++  %new_v32_0 = addr.inbounds(ptr %a0, 892)
++  %new_v32_1 = load i8, ptr %new_v32_0, align 4
+   br label %r15
+ r7:
+   %v7_0 = addr.inbounds(ptr %v0_2, 3)
+   %v7_1 = load i8, ptr %v7_0, align 1
+   switch i8 %v7_1, label %r6 [
+     i8 110, label %r8
+-    i8 0, label %r10
++    i8 0, label %new_r9
+   ]
+ r8:
+   %v8_0 = addr.inbounds(ptr %v0_2, 4)
+   %v8_1 = load i8, ptr %v8_0, align 1
+   %v8_2 = icmp eq i8 %v8_1, 115
+   br i1 %v8_2, label %r9, label %r6
+ r9:
+   %v9_0 = addr.inbounds(ptr %v0_2, 5)
+   %v9_1 = load i8, ptr %v9_0, align 1
+   %v9_2 = icmp eq i8 %v9_1, 0
+   br i1 %v9_2, label %r46, label %r6
++new_r9:
++  %new_v9_0 = addr.inbounds(ptr %a0, 456)
++  %new_v9_1 = load i8, ptr %new_v9_0, align 8
++  %new_v9_2 = icmp eq i8 %new_v9_1, 0
++  br i1 %new_v9_2, label %new_r10, label %new_r15
++new_r10:
++  %new_v10_0 = phi i64 [ %new_v14_1, %new_r14 ], [ 0, %new_r9 ]
++  %new_v10_1 = phi i8 [ %new_v14_3, %new_r14 ], [ %v0_0, %new_r9 ]
++  %new_v10_2 = phi i8 [ %new_v14_0, %new_r14 ], [ 1, %new_r9 ]
++  %new_v10_3 = icmp eq i8 %new_v10_2, 0
++  br i1 %new_v10_3, label %new_r14, label %new_r11
++new_r11:
++  %new_v11_0 = icmp ugt i64 %new_v10_0, 36
++  br i1 %new_v11_0, label %new_r13, label %new_r12
++new_r12:
++  %new_v12_0 = getelementptr inbounds [37 x i8], ptr @addBinding.xmlNamespace, i64 0, i64 %new_v10_0
++  %new_v12_1 = load i8, ptr %new_v12_0, align 1
++  %new_v12_2 = icmp eq i8 %new_v10_1, %new_v12_1
++  br i1 %new_v12_2, label %new_r14, label %new_r13
++new_r13:
++  br label %new_r14
++new_r14:
++  %new_v14_0 = phi i8 [ 0, %new_r10 ], [ %new_v10_2, %new_r12 ], [ 0, %new_r13 ]
++  %new_v14_1 = add nuw nsw i64 %new_v10_0, 1
++  %new_v14_2 = getelementptr inbounds i8, ptr %a3, i64 %new_v14_1
++  %new_v14_3 = load i8, ptr %new_v14_2, align 1
++  %new_v14_4 = icmp eq i8 %new_v14_3, 0
++  br i1 %new_v14_4, label %new_r45, label %new_r10
++new_r15:
++  %new_v15_0 = addr.inbounds(ptr %a0, 892)
++  %new_v15_1 = load i8, ptr %new_v15_0, align 4
++  br label %r10
+ r10:
+-  %v10_0 = phi i64 [ %v14_1, %r14 ], [ 0, %r7 ]
+-  %v10_1 = phi i8 [ %v14_3, %r14 ], [ %v0_0, %r7 ]
+-  %v10_2 = phi i8 [ %v14_0, %r14 ], [ 1, %r7 ]
++  %v10_0 = phi i64 [ 0, %new_r15 ], [ %v14_1, %r14 ]
++  %v10_1 = phi i8 [ %v0_0, %new_r15 ], [ %v14_3, %r14 ]
++  %v10_2 = phi i8 [ 1, %new_r15 ], [ %v14_0, %r14 ]
+   %v10_3 = icmp eq i8 %v10_2, 0
+-  br i1 %v10_3, label %r14, label %r11
++  br i1 %v10_3, label %new_r20, label %r11
+ r11:
+   %v11_0 = icmp ugt i64 %v10_0, 36
+   br i1 %v11_0, label %r13, label %r12
+ r12:
+   %v12_0 = getelementptr inbounds [37 x i8], ptr @addBinding.xmlNamespace, i64 0, i64 %v10_0
+   %v12_1 = load i8, ptr %v12_0, align 1
+   %v12_2 = icmp eq i8 %v10_1, %v12_1
+-  br i1 %v12_2, label %r14, label %r13
++  br i1 %v12_2, label %new_r20, label %r13
+ r13:
+-  br label %r14
+-r14:
++  br label %new_r20
++new_r20:
+   %v14_0 = phi i8 [ 0, %r10 ], [ %v10_2, %r12 ], [ 0, %r13 ]
+-  %v14_1 = add nuw nsw i64 %v10_0, 1
++  %new_v20_1 = icmp eq i8 %v10_1, %new_v15_1
++  br i1 %new_v20_1, label %r46, label %r14
++r14:
++  %v14_1 = add nuw i64 %v10_0, 1
+   %v14_2 = getelementptr inbounds i8, ptr %a3, i64 %v14_1
+   %v14_3 = load i8, ptr %v14_2, align 1
+   %v14_4 = icmp eq i8 %v14_3, 0
+   br i1 %v14_4, label %r25, label %r10
+ r15:
+-  %v15_0 = phi i64 [ %v23_1, %r23 ], [ 0, %r6 ]
+-  %v15_1 = phi i8 [ %v23_3, %r23 ], [ %v0_0, %r6 ]
+-  %v15_2 = phi i8 [ %v23_0, %r23 ], [ 1, %r6 ]
+-  %v15_3 = phi i8 [ %v19_0, %r23 ], [ 1, %r6 ]
++  %v15_0 = phi i64 [ 0, %new_r32 ], [ %v23_1, %r23 ]
++  %v15_1 = phi i8 [ %v0_0, %new_r32 ], [ %v23_3, %r23 ]
++  %v15_2 = phi i8 [ 1, %new_r32 ], [ %v23_0, %r23 ]
++  %v15_3 = phi i8 [ 1, %new_r32 ], [ %v19_0, %r23 ]
+   %v15_4 = icmp eq i8 %v15_3, 0
+   br i1 %v15_4, label %r19, label %r16
+ r16:
+   %v16_0 = icmp ugt i64 %v15_0, 36
+   br i1 %v16_0, label %r18, label %r17
+ r17:
+   %v17_0 = getelementptr inbounds [37 x i8], ptr @addBinding.xmlNamespace, i64 0, i64 %v15_0
+   %v17_1 = load i8, ptr %v17_0, align 1
+   %v17_2 = icmp eq i8 %v15_1, %v17_1
+   br i1 %v17_2, label %r19, label %r18
+ r18:
+   br label %r19
+ r19:
+   %v19_0 = phi i8 [ 0, %r15 ], [ %v15_3, %r17 ], [ 0, %r18 ]
+   %v19_1 = icmp eq i8 %v15_2, 0
+-  br i1 %v19_1, label %r23, label %r20
++  br i1 %v19_1, label %new_r41, label %r20
+ r20:
+   %v20_0 = icmp ugt i64 %v15_0, 29
+   br i1 %v20_0, label %r22, label %r21
+ r21:
+   %v21_0 = getelementptr inbounds [30 x i8], ptr @addBinding.xmlnsNamespace, i64 0, i64 %v15_0
+   %v21_1 = load i8, ptr %v21_0, align 1
+   %v21_2 = icmp eq i8 %v15_1, %v21_1
+-  br i1 %v21_2, label %r23, label %r22
++  br i1 %v21_2, label %new_r41, label %r22
+ r22:
+-  br label %r23
+-r23:
++  br label %new_r41
++new_r41:
+   %v23_0 = phi i8 [ 0, %r19 ], [ %v15_2, %r21 ], [ 0, %r22 ]
+-  %v23_1 = add nuw nsw i64 %v15_0, 1
++  %new_v41_1 = icmp eq i8 %v15_1, %new_v32_1
++  br i1 %new_v41_1, label %r46, label %r23
++r23:
++  %v23_1 = add nuw i64 %v15_0, 1
+   %v23_2 = getelementptr inbounds i8, ptr %a3, i64 %v23_1
+   %v23_3 = load i8, ptr %v23_2, align 1
+   %v23_4 = icmp eq i8 %v23_3, 0
+   br i1 %v23_4, label %r24, label %r15
++new_r43:
++  %new_v43_0 = trunc i64 %new_v31_1 to i32
++  br label %r26
+ r24:
+   %v24_0 = trunc i64 %v23_1 to i32
+-  %v24_1 = icmp ne i8 %v23_0, 0
+   br label %r26
++new_r45:
++  %new_v45_0 = trunc i64 %new_v14_1 to i32
++  br label %r26
+ r25:
+   %v25_0 = trunc i64 %v14_1 to i32
+   br label %r26
+ r26:
+-  %v26_0 = phi i8 [ 0, %r1 ], [ 0, %r24 ], [ 1, %r25 ]
+-  %v26_1 = phi i32 [ 40, %r1 ], [ 40, %r24 ], [ 38, %r25 ]
+-  %v26_2 = phi i8 [ 1, %r1 ], [ %v19_0, %r24 ], [ %v14_0, %r25 ]
+-  %v26_3 = phi i1 [ true, %r1 ], [ %v24_1, %r24 ], [ true, %r25 ]
+-  %v26_4 = phi i32 [ 0, %r1 ], [ %v24_0, %r24 ], [ %v25_0, %r25 ]
++  %v26_0 = phi i8 [ 0, %new_r43 ], [ 1, %new_r45 ], [ 0, %r1 ], [ 0, %r24 ], [ 1, %r25 ]
++  %v26_1 = phi i32 [ 40, %new_r43 ], [ 38, %new_r45 ], [ 40, %r1 ], [ 40, %r24 ], [ 38, %r25 ]
++  %v26_2 = phi i8 [ %new_v27_0, %new_r43 ], [ %new_v14_0, %new_r45 ], [ 1, %r1 ], [ %v19_0, %r24 ], [ %v14_0, %r25 ]
++  %new_v47_3 = phi i8 [ %new_v31_0, %new_r43 ], [ 1, %new_r45 ], [ 1, %r1 ], [ %v23_0, %r24 ], [ 1, %r25 ]
++  %v26_4 = phi i32 [ %new_v43_0, %new_r43 ], [ %new_v45_0, %new_r45 ], [ 0, %r1 ], [ %v24_0, %r24 ], [ %v25_0, %r25 ]
+   %v26_5 = icmp ne i8 %v26_2, 0
+   %v26_6 = icmp eq i32 %v26_4, 36
+   %v26_7 = and i1 %v26_5, %v26_6
+   %v26_8 = zext i1 %v26_7 to i8
+   %v26_9 = icmp eq i8 %v26_0, %v26_8
+   br i1 %v26_9, label %r27, label %r46
+ r27:
++  %new_v48_0 = icmp ne i8 %new_v47_3, 0
+   %v27_0 = icmp eq i32 %v26_4, 29
+-  %v27_1 = and i1 %v26_3, %v27_0
++  %v27_1 = and i1 %new_v48_0, %v27_0
+   br i1 %v27_1, label %r46, label %r28
+ r28:
+   %v28_0 = addr.inbounds(ptr %a0, 892)
+   %v28_1 = load i8, ptr %v28_0, align 4
+   %v28_2 = icmp ne i8 %v28_1, 0
+   %v28_3 = zext i1 %v28_2 to i32
+   %v28_4 = add nuw nsw i32 %v26_4, %v28_3
+   %v28_5 = addr.inbounds(ptr %a0, 712)
+   %v28_6 = load ptr, ptr %v28_5, align 8
+   %v28_7 = icmp eq ptr %v28_6, null
+   br i1 %v28_7, label %r34, label %r29
+ r29:
+   %v29_0 = addr.inbounds(ptr %v28_6, 44)
+   %v29_1 = load i32, ptr %v29_0, align 4
+   %v29_2 = icmp sgt i32 %v28_4, %v29_1
+   br i1 %v29_2, label %r30, label %r33
+ r30:
+   %v30_0 = icmp ugt i32 %v28_4, 2147483623
+   br i1 %v30_0, label %r46, label %r31
+ r31:
+   %v31_0 = addr.inbounds(ptr %a0, 32)
+   %v31_1 = load ptr, ptr %v31_0, align 8
+   %v31_2 = addr.inbounds(ptr %v28_6, 32)
+   %v31_3 = load ptr, ptr %v31_2, align 8
+   %v31_4 = add nuw nsw i32 %v28_4, 24
+   %v31_5 = zext nneg i32 %v31_4 to i64
+   %v31_6 = tail call ptr %v31_1(ptr noundef %v31_3, i64 noundef %v31_5) nounwind
+   %v31_7 = icmp eq ptr %v31_6, null
+   br i1 %v31_7, label %r46, label %r32
+ r32:
+   store ptr %v31_6, ptr %v31_2, align 8
+   store i32 %v31_4, ptr %v29_0, align 4
+   br label %r33
+ r33:
+   %v33_0 = addr.inbounds(ptr %v28_6, 8)
+   %v33_1 = load ptr, ptr %v33_0, align 8
+   store ptr %v33_1, ptr %v28_5, align 8
+   %v33_2 = addr.inbounds(ptr %v28_6, 32)
+   %v33_3 = load ptr, ptr %v33_2, align 8
+   br label %r38
+ r34:
+   %v34_0 = addr.inbounds(ptr %a0, 24)
+   %v34_1 = load ptr, ptr %v34_0, align 8
+   %v34_2 = tail call ptr %v34_1(i64 noundef 48) nounwind
+   %v34_3 = icmp eq ptr %v34_2, null
+   %v34_4 = icmp ugt i32 %v28_4, 2147483623
+   %v34_5 = select i1 %v34_3, i1 true, i1 %v34_4
+   br i1 %v34_5, label %r46, label %r35
+ r35:
+   %v35_0 = load ptr, ptr %v34_0, align 8
+   %v35_1 = add nuw nsw i32 %v28_4, 24
+   %v35_2 = zext nneg i32 %v35_1 to i64
+   %v35_3 = tail call ptr %v35_0(i64 noundef %v35_2) nounwind
+   %v35_4 = addr.inbounds(ptr %v34_2, 32)
+   store ptr %v35_3, ptr %v35_4, align 8
+   %v35_5 = icmp eq ptr %v35_3, null
+   br i1 %v35_5, label %r36, label %r37
+ r36:
+   %v36_0 = addr.inbounds(ptr %a0, 40)
+   %v36_1 = load ptr, ptr %v36_0, align 8
+   tail call void %v36_1(ptr noundef nonnull %v34_2) nounwind
+   br label %r46
+ r37:
+   %v37_0 = addr.inbounds(ptr %v34_2, 44)
+   store i32 %v35_1, ptr %v37_0, align 4
+   br label %r38
+ r38:
+   %v38_0 = phi ptr [ %v33_3, %r33 ], [ %v35_3, %r37 ]
+   %v38_1 = phi ptr [ %v28_6, %r33 ], [ %v34_2, %r37 ]
+   %v38_2 = addr.inbounds(ptr %v38_1, 40)
+   store i32 %v28_4, ptr %v38_2, align 8
+   %v38_3 = zext nneg i32 %v28_4 to i64
+   tail call void @llvm.memcpy.p0.p0.i64(ptr align 1 %v38_0, ptr nonnull align 1 %a3, i64 %v38_3, i1 false)
+   %v38_4 = load i8, ptr %v28_0, align 4
+   %v38_5 = icmp eq i8 %v38_4, 0
+   br i1 %v38_5, label %r40, label %r39
+ r39:
+   %v39_0 = addr.inbounds(ptr %v38_1, 32)
+   %v39_1 = load ptr, ptr %v39_0, align 8
+   %v39_2 = getelementptr i8, ptr %v39_1, i64 %v38_3
+   %v39_3 = addr(ptr %v39_2, -1)
+   store i8 %v38_4, ptr %v39_3, align 1
+   br label %r40
+ r40:
+   store ptr %a1, ptr %v38_1, align 8
+   %v40_0 = addr.inbounds(ptr %v38_1, 24)
+   store ptr %a2, ptr %v40_0, align 8
+   %v40_1 = addr.inbounds(ptr %a1, 8)
+   %v40_2 = load ptr, ptr %v40_1, align 8
+   %v40_3 = addr.inbounds(ptr %v38_1, 16)
+   store ptr %v40_2, ptr %v40_3, align 8
+   %v40_4 = load i8, ptr %a3, align 1
+   %v40_5 = icmp eq i8 %v40_4, 0
+   br i1 %v40_5, label %r41, label %r42
+ r41:
+   %v41_0 = addr.inbounds(ptr %a0, 672)
+   %v41_1 = load ptr, ptr %v41_0, align 8
+   %v41_2 = addr.inbounds(ptr %v41_1, 304)
+   %v41_3 = icmp eq ptr %v41_2, %a1
+   br i1 %v41_3, label %r43, label %r42
+ r42:
+   br label %r43
+ r43:
+   %v43_0 = phi ptr [ null, %r41 ], [ %v38_1, %r42 ]
+   store ptr %v43_0, ptr %v40_1, align 8
+   %v43_1 = load ptr, ptr %a4, align 8
+   %v43_2 = addr.inbounds(ptr %v38_1, 8)
+   store ptr %v43_1, ptr %v43_2, align 8
+   store ptr %v38_1, ptr %a4, align 8
+   %v43_3 = icmp eq ptr %a2, null
+   br i1 %v43_3, label %r46, label %r44
+ r44:
+   %v44_0 = addr.inbounds(ptr %a0, 200)
+   %v44_1 = load ptr, ptr %v44_0, align 8
+   %v44_2 = icmp eq ptr %v44_1, null
+   br i1 %v44_2, label %r46, label %r45
+ r45:
+   %v45_0 = addr.inbounds(ptr %a0, 8)
+   %v45_1 = load ptr, ptr %v45_0, align 8
+   %v45_2 = load ptr, ptr %a1, align 8
+   %v45_3 = load ptr, ptr %v40_1, align 8
+   %v45_4 = icmp eq ptr %v45_3, null
+   %v45_5 = select i1 %v45_4, ptr null, ptr %a3
+   tail call void %v44_1(ptr noundef %v45_1, ptr noundef %v45_2, ptr noundef %v45_5) nounwind
+   br label %r46
+ r46:
+-  %v46_0 = phi i32 [ 28, %r1 ], [ %v26_1, %r26 ], [ 40, %r27 ], [ 1, %r30 ], [ 1, %r31 ], [ 1, %r34 ], [ 1, %r36 ], [ 0, %r43 ], [ 0, %r44 ], [ 0, %r45 ], [ 39, %r9 ]
++  %v46_0 = phi i32 [ 2, %new_r20 ], [ 2, %new_r41 ], [ 28, %r1 ], [ %v26_1, %r26 ], [ 40, %r27 ], [ 1, %r30 ], [ 1, %r31 ], [ 1, %r34 ], [ 1, %r36 ], [ 0, %r43 ], [ 0, %r44 ], [ 0, %r45 ], [ 39, %r9 ]
+   ret i32 %v46_0
+ }

@@ -1,0 +1,21 @@
+{
+  "accepted": 1,
+  "added": 19,
+  "after_blocks": 46,
+  "after_phis": 15,
+  "before_blocks": 43,
+  "before_phis": 15,
+  "candidates": 31,
+  "deleted": 7,
+  "initial": 34,
+  "matched_blocks": 43,
+  "matched_instructions": 191,
+  "matched_phis": 15,
+  "peak_kib": 64188,
+  "runtime_ms": 342.31057199999998,
+  "search_level": 5,
+  "search_ms": 189.88097400000001,
+  "tokens": 104,
+  "total": 26,
+  "unmatched_instructions": 9
+}
