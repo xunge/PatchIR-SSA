@@ -1,6 +1,8 @@
 #include "Joint.h"
 
 #include "Evidence.h"
+
+#include "Refinement.h"
 Lines tokens(const Diff &d, char sign) {
   Lines out;
   for (auto &l : d.lines)
@@ -22,7 +24,30 @@ Lines tokens(const Diff &d, char sign) {
     }
   return out;
 }
-int edits(const Diff &d) { return Diff(tokens(d, '-'), tokens(d, '+')).cost(); }
+// Token scoring needs only the LCS length. Never build a reconstruction
+// node for every pair of repeated tokens (commas, types, parentheses...).
+int edits(const Diff &d) {
+  auto a = tokens(d, '-'), b = tokens(d, '+');
+  if (a.size() < b.size())
+    a.swap(b);
+  std::map<string, vector<int>> positions;
+  for (int j = int(b.size()) - 1; j >= 0; --j)
+    positions[b[j]].push_back(j);
+  vector<int> tail;
+  for (auto &t : a) {
+    auto it = positions.find(t);
+    if (it == positions.end())
+      continue;
+    for (int j : it->second) {
+      auto end = std::lower_bound(tail.begin(), tail.end(), j);
+      if (end == tail.end())
+        tail.push_back(j);
+      else
+        *end = j;
+    }
+  }
+  return int(a.size() + b.size() - 2 * tail.size());
+}
 Lines tokensForLine(const string &line) {
   Lines l;
   for (size_t k = 0; k < line.size(); k++)
@@ -48,7 +73,7 @@ struct Optimizer {
   Lines render(const Map &m) {
     validateMap(m);
     y.assign(m, &x);
-    return y.render(layout(x, y, m));
+    return y.render(layout(x, y, m), true);
   }
   auto rank(const Map &m, const Diff &d) {
     int confidence = 0, bb = 0, ssa = 0;
@@ -175,6 +200,81 @@ struct Optimizer {
         single.erase(q);
         consider(std::move(single));
       }
+    }
+  }
+  void refineAlignment() {
+    if (!x.f || !y.f)
+      return;
+    Refinement search(ma);
+    Diff current(l, render(best));
+    int cost = current.cost();
+    if (!cost)
+      return;
+    auto propose = [&](const Map &pairs, StringRef name) {
+      if (pairs.empty())
+        return;
+      Map next = pairs;
+      std::set<Value *> claimed;
+      for (auto &[b, a] : pairs)
+        if (!claimed.insert(a).second)
+          return;
+      for (auto &[b, a] : best)
+        if (!claimed.count(a))
+          next.emplace(b, a);
+      // Do not invalidate earlier cross-opcode proofs.
+      for (auto &[b, a] : next)
+        if (a->getValueID() != b->getValueID() && !sunk(a, b, next) &&
+            replacementSource(cast<Inst>(b), next) != a)
+          return;
+      if (next == best)
+        return;
+      auto candidate = render(next);
+      Diff diff(l, candidate);
+      ++tried;
+      validateDiff(l, candidate, diff);
+      if (diff.cost() >= cost || edits(diff) > edits(current))
+        return;
+      current = std::move(diff);
+      ++accepted;
+      best = std::move(next);
+      cost = current.cost();
+      ma.log.push_back("improved " + name.str() + " cost " + number(cost));
+    };
+    auto alignBlocks = [&](const Map &blocks, StringRef label) {
+      if (blocks.empty())
+        return;
+      Map combined = blocks;
+      Joint joint{ma, best};
+      for (auto &[b, a] : blocks) {
+        if (!isa<BB>(b))
+          continue;
+        auto seq = joint.sequence(cast<BB>(a), cast<BB>(b));
+        combined.insert(seq.begin(), seq.end());
+      }
+      propose(combined, (label + " sequences").str());
+      propose(blocks, (label + " labels").str());
+    };
+    alignBlocks(search.ordered(best), "ordered");
+    if (x.blocks.size() != y.blocks.size() &&
+        x.blocks.front()->getTerminator()->getOpcode() !=
+            y.blocks.front()->getTerminator()->getOpcode())
+      alignBlocks(search.ordered(best, true), "entry split");
+    alignBlocks(search.branches(best), "branch");
+    for (int round = 0; round < 4 && cost; ++round) {
+      y.assign(best, &x);
+      auto pairs = search.expressions(best, current);
+      int prev = cost;
+      propose(pairs, "equal expressions");
+      if (prev == cost && pairs.size() > 1) {
+        int budget = 12;
+        for (auto *b : y.ins)
+          if (pairs.count(b) && budget > 0) {
+            propose(Map{{b, pairs.at(b)}}, "equal expression");
+            --budget;
+          }
+      }
+      if (prev == cost)
+        break;
     }
   }
   void run() {
@@ -378,5 +478,7 @@ struct Optimizer {
       refineStorage();
     if (level >= 2)
       alignReplacements();
+    if (level >= 5)
+      refineAlignment();
   }
 };

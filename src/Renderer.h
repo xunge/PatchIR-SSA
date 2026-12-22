@@ -134,30 +134,81 @@ struct Side {
       globals.push_back(printIR(*g));
     std::sort(globals.begin(), globals.end());
   }
-  Names assign(const Map &m, Side *old) {
-    Names n;
-    for (auto &[v, s] : base)
-      v->setName("");
+  // Candidates only rename local values. Clear the changed names in a
+  // separate pass so swaps cannot trigger LLVM's automatic suffixes.
+  void assign(const Map &m, Side *old) {
+    vector<std::pair<Value *, string>> changed;
     for (auto &[v, s] : base) {
-      auto t = old ? (m.count(v) ? old->base.at(m.at(v)) : "new_" + s) : s;
-      v->setName(t);
-      check(v->getName() == t, "duplicate name");
-      n[v] = t;
+      auto it = m.find(v);
+      auto name =
+          old ? (it == m.end() ? "new_" + s : old->base.at(it->second)) : s;
+      if (v->getName() != name) {
+        v->setName("");
+        changed.emplace_back(v, std::move(name));
+      }
     }
-    return n;
+    for (auto &[v, name] : changed) {
+      v->setName(name);
+      check(v->getName() == name, "duplicate name");
+    }
   }
-  Lines render(const vector<BB *> &order) {
+  struct Printed {
+    string names;
+    Lines lines;
+  };
+  std::map<Inst *, Printed> printed;
+  string header, arguments;
+  bool cacheable = true;
+  Lines render(const vector<BB *> &order, bool reuse = false) {
     if (!f)
       return {};
     Lines out = globals;
-    auto text = printIR(*f);
-    auto start = text.find("define ");
-    string head = StringRef(text).substr(start).split('\n').first.str();
-    out.push_back(expandAttributes(head, f->getAttributes().getFnAttrs()));
+    // Address-taken labels can occur inside arbitrary constant expressions.
+    if (header.empty())
+      cacheable =
+          llvm::none_of(blocks, [](BB *b) { return b->hasAddressTaken(); });
+    reuse &= cacheable;
+    string args;
+    for (auto &a : f->args()) {
+      args += a.getName();
+      args += '\0';
+    }
+    if (!reuse || header.empty() || args != arguments) {
+      auto text = printIR(*f);
+      string head =
+          StringRef(text).substr(text.find("define ")).split('\n').first.str();
+      header = expandAttributes(head, f->getAttributes().getFnAttrs());
+      arguments = std::move(args);
+    }
+    out.push_back(header);
     for (auto *b : order) {
       out.push_back(b->getName().str() + ":");
       size_t first = out.size();
       for (auto &i : *b) {
+        // PHI predecessor labels are not ordinary LLVM operands.
+        Printed *entry = nullptr;
+        if (reuse && !llvm::any_of(i.operands(), [](Value *v) {
+              return isa<MetadataAsValue>(v);
+            })) {
+          entry = &printed[&i];
+          string key;
+          auto add = [&](Value *v) {
+            key += v->getName();
+            key += '\0';
+          };
+          add(&i);
+          for (auto &u : i.operands())
+            add(u.get());
+          if (auto *p = dyn_cast<PHINode>(&i))
+            for (auto *pred : p->blocks())
+              add(pred);
+          if (entry->names == key) {
+            out.insert(out.end(), entry->lines.begin(), entry->lines.end());
+            continue;
+          }
+          entry->names = std::move(key);
+        }
+        size_t start = out.size();
         string s = stableInstruction(i);
         if (auto *p = dyn_cast<PHINode>(&i)) {
           Lines pairs;
@@ -185,6 +236,8 @@ struct Side {
             break;
           s.erase(0, pos + 1);
         }
+        if (entry)
+          entry->lines.assign(out.begin() + start, out.end());
       }
       // PHIs execute simultaneously. Never sort ordinary instructions.
       std::sort(out.begin() + first,

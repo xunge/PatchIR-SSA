@@ -178,3 +178,62 @@ used = 'declare void @consume(ptr)\n' + unused.replace('ret i32 0','call void @c
 assert 'new_v' not in audit(case('migrated-alloca',used,used.replace('alloca i64','alloca i32'),'alloca i32'))
 other = 'declare i32 @h(i64)\n' + fun('%t = call i32 @h(i64 4)\nret i32 0')
 case('unrelated-call',call.replace('ret i32 %t','ret i32 0'),other,'new_v')
+
+# Two guards separate an unchanged comparison from its original entry.
+base_guard = fun('''%cmp = icmp ne i32 %v, 0
+br i1 %cmp, label %one, label %two
+one:
+ret i32 1
+two:
+ret i32 2''', 'ptr %p, ptr %q, i32 %v')
+guard_prefix = '''%g = icmp eq ptr %p, null
+br i1 %g, label %fail, label %check
+check:
+%h = icmp eq ptr %q, null
+br i1 %h, label %fail, label %ok
+fail:
+ret i32 -1
+ok:
+'''
+guarded = base_guard.replace('%cmp =', guard_prefix+'%cmp =')
+guard_diff = audit(case('two-guards',base_guard,guarded,'icmp eq ptr'))
+assert len(guard_diff.splitlines())==8 and 'icmp ne' not in guard_diff
+assert all(line.startswith('+') for line in guard_diff.splitlines())
+
+# Exercise the no-cache path for an address-taken block.
+indirect = fun('''indirectbr ptr blockaddress(@f, %jump), [label %jump]
+jump:
+ret i32 %x''')
+case('block-address',indirect,indirect.replace('ret i32 %x','ret i32 7'),'ret i32 7')
+
+# A moved entry followed by a long run of similar switch bodies should not
+# make the old branch labels follow the next switch in the sequence.
+def switch_run(prefix):
+    body = [prefix]
+    for i in range(8):
+        body.append(f'''%x{i} = add i32 %v, {i+1}
+switch i32 %x{i}, label %a{i} [ i32 1, label %b{i} ]
+b{i}:
+br label %next{i}
+a{i}:
+br label %mid{i}
+mid{i}:
+br label %next{i}
+next{i}:''')
+    return fun('\n'.join(body + ['ret i32 0']), 'i32 %v')
+
+prefix = '''%g = icmp eq i32 %v, 5
+br i1 %g, label %fail, label %more
+more:
+br label %more2
+more2:
+br label %ok
+fail:
+ret i32 7
+ok:'''
+for name, before, after, sign in [
+    ('split-entry-switch', switch_run(''), switch_run(prefix), '+'),
+    ('merge-entry-switch', switch_run(prefix), switch_run(''), '-')]:
+    changed = audit(case(name, before, after, 'icmp eq i32'))
+    assert len(changed.splitlines()) == 9 and 'switch' not in changed
+    assert all(line.startswith(sign) for line in changed.splitlines())

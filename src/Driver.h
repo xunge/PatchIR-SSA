@@ -73,6 +73,7 @@ void process(Function *a, Function *b) {
   double ms = elapsed(search);
   m = opt.best;
   auto l = opt.l, r = opt.render(m);
+  check(r == y.render(layout(x, y, m)), "stale candidate text");
   Diff d(l, r);
   validateDiff(l, r, d);
   if (verify) {

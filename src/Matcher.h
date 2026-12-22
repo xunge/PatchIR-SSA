@@ -14,7 +14,7 @@ int sim(const Bag &a, const Bag &b, int w) {
 struct Graph {
   Side &s;
   std::map<BB *, Bag> bag;
-  std::map<Inst *, string> key;
+  std::map<Inst *, string> key, offsets;
   std::map<BB *, BB *> dom, post, header;
   std::map<BB *, int> depth, scc, role;
   std::map<BB *, Bag> loops;
@@ -49,8 +49,10 @@ struct Graph {
           if (isa<Constant>(u))
             bag[b][operand(u)]++;
         auto a = address(i);
-        if (!a.empty())
-          bag[b][a.substr(a.rfind(','))]++;
+        if (!a.empty()) {
+          offsets[&i] = a.substr(a.rfind(','));
+          bag[b][offsets.at(&i)]++;
+        }
       }
       if (auto *l = li.getLoopFor(b)) {
         depth[b] = l->getLoopDepth();
@@ -120,7 +122,21 @@ struct Matcher {
   Side &x, &y;
   Graph g, h;
   Lines log;
-  Matcher(Side &a, Side &b) : x(a), y(b), g(x), h(y) {}
+  // Bag scores do not change when local names or candidate pairs change.
+  vector<int8_t> similarities;
+  Matcher(Side &a, Side &b) : x(a), y(b), g(x), h(y) {
+    auto count = x.blocks.size() * y.blocks.size();
+    if (count <= 1024 * 1024)
+      similarities.assign(count, -1);
+  }
+  int similarity(BB *a, BB *b) {
+    if (similarities.empty())
+      return sim(g.bag[a], h.bag[b], 60);
+    auto &value = similarities[x.id.at(a) * y.blocks.size() + y.id.at(b)];
+    if (value < 0)
+      value = sim(g.bag[a], h.bag[b], 60);
+    return value;
+  }
   Map args() {
     Map m;
     if (!x.f || !y.f)
@@ -155,7 +171,7 @@ struct Matcher {
     return m;
   }
   int block(BB *a, BB *b, const Map &m) {
-    int w = sim(g.bag[a], h.bag[b], 60);
+    int w = similarity(a, b);
     if (a->getTerminator()->getOpcode() == b->getTerminator()->getOpcode())
       w += 6;
     for (auto *p : predecessors(b))
@@ -189,9 +205,9 @@ struct Matcher {
                                                                          : -14;
       }
       if (isa<GetElementPtrInst>(a)) {
-        auto pa = address(*a), pb = address(*b);
-        if (!pa.empty() && !pb.empty())
-          w += pa.substr(pa.rfind(',')) == pb.substr(pb.rfind(',')) ? 12 : -8;
+        auto pa = g.offsets.find(a), pb = h.offsets.find(b);
+        if (pa != g.offsets.end() && pb != h.offsets.end())
+          w += pa->second == pb->second ? 12 : -8;
       }
       if (auto *ca = dyn_cast<CallBase>(a)) {
         auto *cb = cast<CallBase>(b);
