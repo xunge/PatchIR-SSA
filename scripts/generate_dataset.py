@@ -18,7 +18,7 @@ SUFFIXES = ("patchir_before", "patchir_after", "patchir_diff",
             "mapping.json", "stats.json", "validation.json")
 
 
-def read_index(source):
+def read_index(source, limit=None):
     items = {}
     with (source / "index.jsonl").open(encoding="utf-8") as index:
         for line_no, line in enumerate(index, 1):
@@ -29,6 +29,8 @@ def read_index(source):
                     or not isinstance(function, str) or not function.strip()):
                 raise ValueError(f"Invalid or duplicate index entry at line {line_no}")
             items[folder] = function
+            if len(items) == limit:
+                break
     return items
 
 
@@ -67,8 +69,17 @@ def generate(args, folder, function, level):
     with tempfile.TemporaryDirectory(dir=dest.parent, prefix=f".{level}-") as tmp:
         cmd = [str(args.binary), "--before", str(before), "--after", str(after),
                f"--function={function}", "--out-dir", tmp, "--verify"]
-        proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                              text=True, errors="replace", timeout=args.timeout)
+        def invoke(command):
+            return subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                  text=True, errors="replace", timeout=args.timeout)
+
+        try:
+            proc = invoke(cmd)
+        except subprocess.TimeoutExpired:
+            if not args.retry_timeouts:
+                raise
+            print(f"Timeout: {folder}/{level}, retrying with --search-level=0", flush=True)
+            proc = invoke(cmd + ["--search-level=0"])
         if proc.returncode:
             raise RuntimeError(f"exit {proc.returncode}: {proc.stdout[-4000:].strip()}")
         generated = outputs(Path(tmp), function)
@@ -87,8 +98,11 @@ def main():
     parser.add_argument("--source", type=Path, default=ROOT / "patch-dataset")
     parser.add_argument("--output", type=Path, default=ROOT / "patchir-dataset")
     parser.add_argument("--binary", type=Path, default=BINARY)
+    parser.add_argument("--limit", type=int, help="First N index entries, each at O0 through O3")
     parser.add_argument("-j", "--jobs", type=int, default=min(4, os.cpu_count() or 1))
     parser.add_argument("--timeout", type=int, default=600, help="Seconds per invocation")
+    parser.add_argument("--retry-timeouts", action="store_true",
+                        help="Retry timed-out tasks once without mapping optimization, keeping --verify")
     parser.add_argument("--force", action="store_true", help="Regenerate verified results")
     args = parser.parse_args()
     args.source, args.output, args.binary = (
@@ -100,7 +114,9 @@ def main():
     if not args.binary.is_file() or not os.access(args.binary, os.X_OK):
         parser.error(f"Executable missing: {args.binary}. Run scripts/build.sh first.")
 
-    items = read_index(args.source)
+    if args.limit is not None and args.limit < 1:
+        parser.error("limit must be positive")
+    items = read_index(args.source, args.limit)
     total = len(items) * len(LEVELS)
     tasks = ((folder, fn, level) for folder, fn in items.items() for level in LEVELS)
     args.output.mkdir(parents=True, exist_ok=True)

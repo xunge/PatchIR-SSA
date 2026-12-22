@@ -42,10 +42,29 @@ string address(Inst &i) {
   return string(g->isInBounds() ? "addr.inbounds(" : "addr(") +
          operand(g->getPointerOperand()) + ", " + s.str().str() + ")";
 }
+// Attribute group numbers depend on the printer's slot tracker.
+string expandAttributes(string s, AttributeSet attrs) {
+  if (!attrs.hasAttributes())
+    return s;
+  // Ignore literal " #123" in quoted names, inline asm and operand bundles.
+  bool quoted = false;
+  for (size_t k = 0; k + 2 < s.size(); ++k) {
+    if (s[k] == '"')
+      quoted = !quoted;
+    if (!quoted && s[k] == ' ' && s[k + 1] == '#' && isDigit(s[k + 2])) {
+      s.replace(k + 1, s.find_first_not_of("0123456789", k + 2) - k - 1,
+                attrs.getAsString());
+      break;
+    }
+  }
+  return s;
+}
 // Expand scalar metadata so that module-specific slot IDs never determine
 // equality.
 string stableInstruction(Inst &i) {
   string s = printIR(i);
+  if (auto *c = dyn_cast<CallBase>(&i))
+    s = expandAttributes(std::move(s), c->getAttributes().getFnAttrs());
   if (!i.hasMetadata())
     return s;
   SmallVector<std::pair<unsigned, MDNode *>> md;
@@ -128,20 +147,11 @@ struct Side {
     auto text = printIR(*f);
     auto start = text.find("define ");
     string head = StringRef(text).substr(start).split('\n').first.str();
-    auto expand = [](string s, AttributeSet attrs) {
-      auto k = s.rfind(" #");
-      if (k != string::npos && k + 2 < s.size() && isdigit(s[k + 2]))
-        s.replace(k + 1, s.find_first_not_of("0123456789", k + 2) - k - 1,
-                  attrs.getAsString());
-      return s;
-    };
-    out.push_back(expand(head, f->getAttributes().getFnAttrs()));
+    out.push_back(expandAttributes(head, f->getAttributes().getFnAttrs()));
     for (auto *b : order) {
       out.push_back(b->getName().str() + ":");
       for (auto &i : *b) {
         string s = stableInstruction(i);
-        if (auto *c = dyn_cast<CallBase>(&i))
-          s = expand(s, c->getAttributes().getFnAttrs());
         if (auto *p = dyn_cast<PHINode>(&i)) {
           Lines pairs;
           for (unsigned j = 0; j < p->getNumIncomingValues(); j++) {

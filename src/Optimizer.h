@@ -61,6 +61,37 @@ struct Optimizer {
       }
     return std::make_tuple(d.cost(), -confidence, -ssa, -bb, edits(d));
   }
+  // Run last so replacements never displace exact matches or influence
+  // the opcode-specific scoring in Matcher::inst.
+  void alignReplacements() {
+    std::set<Value *> used;
+    for (auto &kv : best)
+      used.insert(kv.second);
+    int cost = -1, budget = 128;
+    for (auto *b : y.ins) {
+      if (best.count(b))
+        continue;
+      auto *a = replacementSource(b, best);
+      if (!a || used.count(a))
+        continue;
+      if (cost < 0)
+        cost = Diff(l, render(best)).cost();
+      Map candidate = best;
+      candidate[b] = a;
+      int next = Diff(l, render(candidate)).cost();
+      ++tried;
+      if (next < cost) {
+        best = std::move(candidate);
+        used.insert(a);
+        cost = next;
+        ++accepted;
+        ma.log.push_back("replacement " + number(x.id[a]) + " to " +
+                         number(y.id[b]) + " cost " + number(cost));
+      }
+      if (--budget == 0)
+        break;
+    }
+  }
   void run() {
     for (int round = 0; round < 12; round++) {
       Map m = best;
@@ -256,5 +287,7 @@ struct Optimizer {
         break;
       accepted++;
     }
+    if (level >= 2)
+      alignReplacements();
   }
 };

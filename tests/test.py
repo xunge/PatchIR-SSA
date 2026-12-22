@@ -92,3 +92,23 @@ case('attrs',a.replace(') {',') #4 {')+'attributes #4 = { nounwind }\n',a.replac
 case('multiple',a+'define void @gone() {ret void}\n',a+'define void @added() {ret void}\n')
 assert (root/'multiple/gone.patchir_after').read_bytes()==(root/'multiple/added.patchir_before').read_bytes()==b''
 case('atomic',fun('%t = load atomic i32, ptr %p acquire, align 4\nret i32 %t','ptr %p'),fun('%t = load atomic volatile i32, ptr %p acquire, align 4\nret i32 %t','ptr %p'),'volatile')
+# A preceding definition consumes a call-site attribute slot in module output.
+groups = ('declare void @log()\n'
+          'define void @first() { call void @log() nounwind\nret void }\n'
+          + fun('call void @log() cold\nret i32 %x'))
+case('call-slots',groups)
+case('call-attrs',groups,groups.replace('cold','noinline'),'noinline')
+dead = fun('ret i32 %x\none:\nret i32 1\ntwo:\nret i32 2')
+reordered = fun('ret i32 %x\ntwo:\nret i32 2\none:\nret i32 1')
+case('dead-blocks',dead,reordered)
+# Only the defining instruction should change, not the consumer.
+extension = fun('%idx = sext i8 %x to i64\n%p = getelementptr inbounds i16, ptr %base, i64 %idx\nret i32 0', 'i8 %x, ptr %base')
+p = case('extension', extension, extension.replace('sext', 'zext'), 'zext')
+assert audit(p).splitlines() == ['-  %v0_0 = sext i8 %a0 to i64', '+  %v0_0 = zext i8 %a0 to i64']
+for old, new in [('add','sub'), ('sdiv','udiv'), ('srem','urem'), ('ashr','lshr'), ('and','xor'), ('xor','or')]:
+    before = fun(f'%t = {old} i32 %x, 2\nret i32 %t')
+    p = case(old+'-'+new, before, before.replace(old, new), new)
+    assert len(audit(p).splitlines()) == 2 and 'new_' not in audit(p)
+case('different-input', a, a.replace('add i32 %x, 1','sub i32 %x, 2'), 'new_v')
+case('different-family', a, a.replace('add','mul'), 'new_v')
+case('different-use', a, a.replace('add','sub').replace('ret i32 %t','ret i32 %x'), 'new_v')

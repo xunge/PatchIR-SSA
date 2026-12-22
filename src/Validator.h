@@ -1,10 +1,7 @@
 // Structural comparison uses no cross-version matches.
-Lines canonical(Function &f) {
+Lines canonical(Function &f, const Function *original = nullptr) {
   vector<BB *> q;
   std::set<BB *> seen;
-  std::map<string, BB *> roots;
-  for (auto &b : f)
-    roots[b.getName().str()] = &b;
   auto walk = [&](BB *r) {
     size_t start = q.size();
     if (seen.insert(r).second)
@@ -15,8 +12,22 @@ Lines canonical(Function &f) {
           q.push_back(b);
   };
   walk(&f.getEntryBlock());
-  for (auto &kv : roots)
-    walk(kv.second);
+  // Unreachable components need a stable root order even after layout changes.
+  // Names identify corresponding blocks in the copy, never their sort order.
+  if (original) {
+    std::map<StringRef, BB *> blocks;
+    for (auto &b : f)
+      blocks.emplace(b.getName(), &b);
+    check(blocks.size() == original->size(), "block count after parsing");
+    for (auto &b : *original) {
+      auto it = blocks.find(b.getName());
+      check(it != blocks.end(), "block missing after parsing");
+      walk(it->second);
+    }
+  } else {
+    for (auto &b : f)
+      walk(&b);
+  }
   Names old;
   int id = 0;
   auto rename = [&](Value &v) {
@@ -63,10 +74,20 @@ void validateText(Side &s, const Lines &lines, const Lines &expected) {
   string module;
   raw_string_ostream os(module);
   f.getParent()->print(os, nullptr);
-  auto native = printIR(f);
-  native.erase(0, native.find("define "));
-  auto pos = module.find(native);
-  check(pos != string::npos, "function extraction");
+  // Module::print emits definitions in module order. A standalone print
+  // of f can assign different attribute and metadata slots to its calls.
+  size_t pos = 0;
+  for (auto &other : *f.getParent()) {
+    if (other.isDeclaration())
+      continue;
+    pos = module.find("\ndefine ", pos);
+    check(pos != string::npos, "function extraction");
+    ++pos;
+    if (&other == &f)
+      break;
+  }
+  auto end = module.find("\n}\n", pos);
+  check(end != string::npos, "function end");
   std::map<string, GetElementPtrInst *> geps;
   for (auto *i : s.ins)
     if (auto *g = dyn_cast<GetElementPtrInst>(i))
@@ -102,7 +123,7 @@ void validateText(Side &s, const Lines &lines, const Lines &expected) {
           "address mismatch");
     body.push_back(printIR(*g));
   }
-  module.replace(pos, native.size(), join(body));
+  module.replace(pos, end + 3 - pos, join(body));
   LLVMContext c;
   SMDiagnostic e;
   auto parsed = parseIR(MemoryBufferRef(module, "roundtrip"), e, c);
@@ -110,7 +131,7 @@ void validateText(Side &s, const Lines &lines, const Lines &expected) {
     e.print("patchir", errs());
   check(parsed && !verifyModule(*parsed, &errs()), "PatchIR round trip");
   auto *copy = parsed->getFunction(f.getName());
-  check(copy && canonical(*copy) == expected,
+  check(copy && canonical(*copy, &f) == expected,
         "structure mismatch after parsing");
 }
 void validateDiff(const Lines &a, const Lines &b, const Diff &d) {
@@ -162,11 +183,55 @@ bool sunk(Value *old, Value *now, const Map &m) {
   }
   return proof && count == p->getNumIncomingValues();
 }
+// Correspondence only: the original opcodes remain in both IR streams.
+unsigned replacementFamily(unsigned op) {
+  switch (op) {
+  case Inst::SExt: case Inst::ZExt: return Inst::SExt;
+  case Inst::Add: case Inst::Sub: return Inst::Add;
+  case Inst::SDiv: case Inst::UDiv: return Inst::SDiv;
+  case Inst::SRem: case Inst::URem: return Inst::SRem;
+  case Inst::AShr: case Inst::LShr: return Inst::AShr;
+  case Inst::And: case Inst::Or: case Inst::Xor: return Inst::And;
+  default: return 0;
+  }
+}
+
+// Recover the old definition from the same operand slot of every mapped
+// consumer. PHI slots can be reordered, so don't infer a match from them.
+Inst *replacementSource(Inst *b, const Map &m) {
+  unsigned family = replacementFamily(b->getOpcode());
+  if (!family || b->use_empty())
+    return nullptr;
+  Inst *a = nullptr;
+  for (Use &use : b->uses()) {
+    auto *user = dyn_cast_or_null<Inst>(lookup(m, use.getUser()));
+    unsigned k = use.getOperandNo();
+    if (!user || isa<PHINode>(user) || k >= user->getNumOperands() ||
+        user->getOpcode() != cast<Inst>(use.getUser())->getOpcode())
+      return nullptr;
+    auto *source = dyn_cast<Inst>(user->getOperand(k));
+    if (!source || (a && a != source))
+      return nullptr;
+    a = source;
+  }
+  if (a->getOpcode() == b->getOpcode() ||
+      replacementFamily(a->getOpcode()) != family ||
+      a->getNumUses() != b->getNumUses() ||
+      !same(m, a->getParent(), b->getParent()) ||
+      printIR(*a->getType()) != printIR(*b->getType()))
+    return nullptr;
+  for (unsigned k = 0; k < b->getNumOperands(); ++k)
+    if (!same(m, a->getOperand(k), b->getOperand(k)))
+      return nullptr;
+  return a;
+}
+
 void validateMap(const Map &m) {
   std::set<Value *> used;
   for (auto &[b, a] : m) {
     check(used.insert(a).second &&
-              (a->getValueID() == b->getValueID() || sunk(a, b, m)) &&
+              (a->getValueID() == b->getValueID() || sunk(a, b, m) ||
+               (isa<Inst>(b) && replacementSource(cast<Inst>(b), m) == a)) &&
               printIR(*a->getType()) == printIR(*b->getType()),
           "invalid mapping");
     if (auto *p = dyn_cast<BB>(a))
