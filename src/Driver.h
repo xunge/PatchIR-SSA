@@ -3,6 +3,12 @@
 
 #include "Optimizer.h"
 
+#include "CompactRenderer.h"
+
+#include "ContextSlicer.h"
+
+#include "CompactValidator.h"
+
 string jsonText(json::Object o) {
   string s;
   raw_string_ostream os(s);
@@ -82,9 +88,9 @@ void process(Function *a, Function *b) {
   }
   if (iterations)
     save(path + "iterations", join(match.log));
-  save(path + "patchir_before", join(l));
-  save(path + "patchir_after", join(r));
-  save(path + "patchir_diff", join(d.lines));
+  bool full = outputFormat == "full" || outputFormat == "all";
+  if (full)
+    compact::publish(path, l, r, d);
   int nb = 0, ni = 0, np = 0;
   json::Array rows;
   auto dump = [&](Side &s, const Map &map, bool old) {
@@ -107,7 +113,7 @@ void process(Function *a, Function *b) {
       rows.push_back(json::Object{
           {"before", old ? index(s, v) : index(x, other)},
           {"after", old ? "" : index(s, v)},
-          {"name", v->getName()},
+          {"name", v->getName().str()},
           {"kind", key},
           {"before_opcode", !old && isa_and_nonnull<Inst>(other)
                                 ? cast<Inst>(other)->getOpcodeName()
@@ -134,12 +140,18 @@ void process(Function *a, Function *b) {
   json::Array review;
   for (auto *q : unsupportedPairs(y, m))
     review.push_back("i" + number(y.id.at(q)));
-  save(path + "mapping.json",
-       jsonText(json::Object{{"pairs", std::move(rows)},
-                             {"constants", std::move(aliases.rows)},
-                             {"review_after", std::move(review)},
-                             {"layout_shifts", layoutShifts(y, m)},
-                             {"moved_regions", movedRegions(x, y, m)}}));
+  json::Object report{{"pairs", std::move(rows)},
+                      {"constants", std::move(aliases.rows)},
+                      {"review_after", std::move(review)},
+                      {"layout_shifts", layoutShifts(y, m)},
+                      {"moved_regions", movedRegions(x, y, m)}};
+  if (outputFormat != "full") {
+    auto meta = compact::views(path, x, y, m, d);
+    save(path + "compact.mapping.json",
+         compact::packMapping(report, std::move(meta)));
+  }
+  if (full)
+    save(path + "mapping.json", jsonText(std::move(report)));
   if (::cfg)
     save(path + "cfg.json",
          jsonText(json::Object{{"before", describe(match.g)},
@@ -167,14 +179,19 @@ void process(Function *a, Function *b) {
            {"search_ms", ms},
            {"runtime_ms", elapsed(start)},
            {"peak_kib", ru.ru_maxrss}}));
-  save(path + "validation.json",
-       jsonText(json::Object{{"llvm", true},
-                             {"bijection_on_matches", true},
-                             {"reconstruction", true},
-                             {"canonical_roundtrip", bool(verify)},
-                             {"status", verify ? "pass" : "basic"}}));
+  json::Object validation{{"llvm", true},
+                          {"bijection_on_matches", true},
+                          {"reconstruction", true},
+                          {"canonical_roundtrip", bool(verify)},
+                          {"status", verify ? "pass" : "basic"}};
+  if (outputFormat != "full") {
+    validation["format"] = outputFormat.getValue();
+    validation["view_projection"] = true;
+  }
+  save(path + "validation.json", jsonText(std::move(validation)));
   if (mapping)
-    outs() << "mapping " << path << "mapping.json\n";
+    outs() << "mapping " << path
+           << (full ? "mapping.json" : "compact.mapping.json") << "\n";
   if (stats)
     outs() << path << " PHI " << x.phis << " " << y.phis << " +" << d.add
            << " -" << d.del << "\n";

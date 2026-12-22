@@ -34,20 +34,41 @@ def read_index(source, limit=None):
     return items
 
 
-def outputs(directory, function):
+FORMATS = ("full", "compact", "focused", "all")
+
+
+def suffixes(mode):
+    views = FORMATS[:-1] if mode == "all" else (mode,)
+    result = []
+    for view in views:
+        prefix = "" if view == "full" else view + "."
+        result.extend(prefix + ext for ext in SUFFIXES[:3])
+    if "full" in views:
+        result.append("mapping.json")
+    if mode != "full":
+        result.append("compact.mapping.json")
+    return result + list(SUFFIXES[-2:])
+
+
+def outputs(directory, function, mode="full"):
     # Mirror safe() in src/Driver.h for LLVM names containing special bytes.
     stem = "".join(chr(b) if chr(b).isascii() and
                    (chr(b).isalnum() or chr(b) in "._-")
                    else f"%{b:02X}" for b in function.encode("utf-8"))
-    return [directory / f"{stem}.{suffix}" for suffix in SUFFIXES]
+    return [directory / f"{stem}.{suffix}" for suffix in suffixes(mode)]
 
 
-def complete(files):
+def complete(files, mode="full"):
     try:
         # One side may legitimately be empty for added/deleted functions.
-        return (all(p.is_file() for p in files)
-                and all(p.stat().st_size for p in files[2:])
-                and json.loads(files[-1].read_text(encoding="utf-8"))["status"] == "pass")
+        validation = json.loads(files[-1].read_text(encoding="utf-8"))
+        if not isinstance(validation, dict):
+            return False
+        actual = validation.get("format", "full")
+        return (validation["status"] == "pass" and actual in (mode, "all")
+                and (mode == "full" or validation.get("view_projection") is True)
+                and all(p.is_file() and (p.suffix in (".patchir_before", ".patchir_after")
+                                        or p.stat().st_size > 0) for p in files))
     except (OSError, ValueError, KeyError, TypeError):
         return False
 
@@ -61,14 +82,14 @@ def generate(args, folder, function, level):
             raise FileNotFoundError(path)
     if not dest.resolve().is_relative_to(args.output):
         raise ValueError(f"Output path escapes dataset root: {dest}")
-    files = outputs(dest, function)
-    if not args.force and complete(files):
+    files = outputs(dest, function, args.format)
+    if not args.force and complete(files, args.format):
         return "skipped"
 
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest.parent, prefix=f".{level}-") as tmp:
         cmd = [str(args.binary), "--before", str(before), "--after", str(after),
-               f"--function={function}", "--out-dir", tmp, "--verify"]
+               f"--function={function}", "--out-dir", tmp, "--verify", "--format", args.format]
         def invoke(command):
             return subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                   text=True, errors="replace", timeout=args.timeout)
@@ -82,8 +103,8 @@ def generate(args, folder, function, level):
             proc = invoke(cmd + ["--search-level=0"])
         if proc.returncode:
             raise RuntimeError(f"exit {proc.returncode}: {proc.stdout[-4000:].strip()}")
-        generated = outputs(Path(tmp), function)
-        if not complete(generated):
+        generated = outputs(Path(tmp), function, args.format)
+        if not complete(generated, args.format):
             raise RuntimeError("Incomplete or unverified PatchIR output")
         dest.mkdir(exist_ok=True)
         # Publish validation last so interrupted replacements are retried.
@@ -98,6 +119,7 @@ def main():
     parser.add_argument("--source", type=Path, default=ROOT / "patch-dataset")
     parser.add_argument("--output", type=Path, default=ROOT / "patchir-dataset")
     parser.add_argument("--binary", type=Path, default=BINARY)
+    parser.add_argument("--format", choices=FORMATS, default="full")
     parser.add_argument("--limit", type=int, help="First N index entries, each at O0 through O3")
     parser.add_argument("-j", "--jobs", type=int, default=min(4, os.cpu_count() or 1))
     parser.add_argument("--timeout", type=int, default=600, help="Seconds per invocation")

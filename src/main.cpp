@@ -27,6 +27,8 @@ using std::vector;
 namespace fs = std::filesystem;
 cl::opt<string> before("before", cl::Required), after("after", cl::Required),
     fn("function"), dir("out-dir", cl::Required);
+cl::opt<string> outputFormat("format", cl::init("full"),
+                             cl::desc("full, compact, focused or all"));
 cl::opt<bool> verify("verify"), stats("patchir-stats"), mapping("dump-mapping"),
     cfg("dump-cfg"), iterations("dump-iterations");
 void check(bool ok, string msg) {
@@ -101,6 +103,11 @@ int main(int argc, char **argv) try {
     if (StringRef(argv[i]) == "--stats")
       argv[i] = const_cast<char *>("--patchir-stats");
   cl::ParseCommandLineOptions(argc, argv);
+  check(outputFormat == "full" || outputFormat == "compact" ||
+            outputFormat == "focused" || outputFormat == "all",
+        "invalid --format (full, compact, focused, all)");
+  if (outputFormat != "full")
+    verify = true;
   Input a(before), b(after);
   fs::create_directories(dir.getValue());
   PassBuilder pb;

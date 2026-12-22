@@ -16,3 +16,24 @@ iterations.csv 汇总六轮。added 与 deleted 为增删物理行，total 为�
 - `layout_shifts` 记录基地址 `base`、GEP 源类型 `source_type`、地址空间 `address_space`、字节偏移差 `delta`（after 减 before）及 SSA 名列表 `accesses`。相同分组至少包含三条已对齐的常量 GEP，且偏移差非零。文本仍保留每侧真实偏移。
 - `moved_regions` 在原始块顺序发生相对反转时，记录两侧都保持 CFG 连接的多块区域。包含块名 `blocks`、after 中的直接调用 `calls` 和相对顺序 `relative_order`。该标记反映块的排列变化，不能单独证明运行时执行顺序变化。
 - `review_after` 列出仍保留但使用证据不足的 after 指令索引，可关联 `pairs[].after` 复查。当前检测分配类型变化，以及调用目标和签名同时变化的情况。仅有生命周期 intrinsic 相同不算使用证据。
+
+## 可选精简视图
+
+上文描述默认的 `full`。指定 `--format compact` 或 `focused` 时，在函数名和 `patchir_before`、`patchir_after`、`patchir_diff` 之间加入对应格式名，例如 `f.focused.patchir_diff`。两种模式都写 `f.compact.mapping.json`。`all` 同时写三组文本和两份映射。统计和搜索仍按完整版本计算。非默认模式的验证报告额外记录 `format` 和 `view_projection`。每份 diff 可用相同的行前缀规则恢复本视图的两侧文本。完整规范化 IR 的往返验证在生成精简视图前完成，精简文本本身不承诺 LLVM 往返。
+
+### compact
+
+- 已配对结果共享旧侧的 `%tN`，新增结果使用 `%nN`，新增标签使用 `bN`。参数和已有块沿用原编号。符合条件的私有匿名地址字节串简写为 `@sN=str "..."`，保留转义和结尾零字节。
+- 两侧相同的 CPU、特性和部分编译配置移入 `view.profile`。相同函数头和调用省略部分常见属性。简单直接调用可省略局部整数和默认地址空间指针实参的类型。发生变化的调用保留实参类型和属性。隐藏未变的生命周期指令，变化时保留参数。
+- 例如 `%t2=sext.i8.i64 %t1`、`%t3=slt.i64 %t2,0`、`br %t3,r1,r2` 和 `jmp r3`。switch 按分支逐行输出。PHI 使用 `前驱:值`，重复项追加 `*次数`，超过五个不同前驱时展开。配对 PHI 同步展开。
+- `load.i32 [ib %a0+4]` 中 `ib` 表示 inbounds，偏移为本侧 DataLayout 计算的有符号字节数。只折叠两侧均配对、同块单次使用且指向对应普通访存的常量地址。变化的地址还要求紧邻访存。未变普通访存可省略 ABI 默认对齐。原子、volatile、非默认地址空间访存和带特殊标志的运算保留详细形式。
+
+### focused
+
+从 compact diff 选择行，保留所有增删、函数边界、变化块、直接输入、变化值的直接用户、PHI 前驱终结指令、基于后支配树的直接控制依赖以及相关常量。多行语句完整保留。未修改函数通常只剩函数头和结束行。上下文可能省略定义或跳转目标，分析完整控制流请使用 full。映射的 `view.focused_ranges` 按顺序列出从零开始的 `[起始行, 行数]`，作用于带前缀的 compact diff。
+
+### 映射和导出
+
+压缩映射版本 1 使用 `runs` 记录 `[before, after, 连续长度]`，整数代表指令索引，空值代表缺失。其余列按原 pairs 顺序存储，`kind`、`before_opcode`、`after_block` 引用同一字典。其他报告数组原样保留。`view.aliases` 从短名指向完整名称，局部名不带百分号。`view` 还记录折叠对数及精简增删行总数。`scripts/export_dataset.py` 的 `unpack_mapping` 可恢复原映射对象。
+
+导出器校验行投影并解包映射。读取 all 时还比较原映射和解包结果，按行区间重建 focused 并检查所有增删行。训练 JSONL 每条含 `folder`、`function`、`optimization_levels`、`format`、`patchir_diff`，遍历优化级别列表即可展开。可选映射流每个优化级别一条，以 `folder`、`function` 和 `level` 关联，`mapping` 是压缩映射对象。仅生成 full 时没有压缩映射。

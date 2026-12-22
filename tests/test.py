@@ -237,3 +237,105 @@ for name, before, after, sign in [
     changed = audit(case(name, before, after, 'icmp eq i32'))
     assert len(changed.splitlines()) == 9 and 'switch' not in changed
     assert all(line.startswith(sign) for line in changed.splitlines())
+
+# Check the display views independently of the in-process C++ validator.
+import sys
+scripts = Path(__file__).resolve().parents[1] / 'scripts'
+sys.path.insert(0, str(scripts))
+from export_dataset import validate, outputs, LEVELS
+
+memory = fun('''%p = getelementptr inbounds i8, ptr %x, i64 4
+%v = load i32, ptr %p, align 4
+%u = add nsw i32 %v, 1
+ret i32 %u''', 'ptr %x')
+case('fold', memory, memory.replace('i64 4', 'i64 8'), ', 8)')
+case('volatile', memory.replace('load ', 'load volatile '))
+case('mem-atomic', memory.replace('load ', 'load atomic ').replace('%p, align','%p monotonic, align'))
+case('align', memory, memory.replace('align 4','align 1'), 'align 1')
+case('space', 'declare void @g(ptr addrspace(1))\n' +
+     fun('call void @g(ptr addrspace(1) %x)\nret i32 1', 'ptr addrspace(1) %x'))
+life = 'declare void @llvm.lifetime.start.p0(i64 immarg, ptr nocapture)\n' + fun(
+    'call void @llvm.lifetime.start.p0(i64 4, ptr %x)\nret i32 1', 'ptr %x')
+case('life-same', life)
+case('life-change', life, life.replace('i64 4','i64 8'), 'i64 8')
+header = fun('ret i32 %x').replace(') {', ') nounwind "target-cpu"="generic" {')
+case('attr-change', header, header.replace(' nounwind',''), 'nounwind')
+literal = r'@str = private unnamed_addr constant [3 x i8] c"ab\00", align 1' + '\n' + fun(
+    '%v = load i8, ptr getelementptr ([3 x i8], ptr @str, i64 0, i64 1)\nret i32 0')
+case('literal', literal, literal.replace('ab\\00','ac\\00'), 'ac\\00')
+def many_phi(n):
+    return fun('switch i32 %x, label %end [ i32 0, label %end ' +
+               ' '.join(f'i32 {i}, label %b{i}' for i in range(1,n)) + ' ]\n' +
+               ''.join(f'b{i}:\nbr label %end\n' for i in range(1,n)) +
+               'end:\n%p = phi i32 [0,%entry], [0,%entry]' +
+               ''.join(f', [{i},%b{i}]' for i in range(1,n)) + '\nret i32 %p')
+case('many-phi', many_phi(5), many_phi(6), 'i32 5')
+
+def display(p, mode):
+    dest = p / mode
+    subprocess.run([binary, '--before', p/'a', '--after', p/'b', '--out-dir', dest,
+                    '--format', mode], check=True, timeout=45)
+    return dest
+
+for p in sorted(root.iterdir()):
+    if not (p/'f.validation.json').exists():
+        continue
+    dest = display(p, 'all')
+    for report in p.glob('*.validation.json'):
+        fn = report.name.removesuffix('.validation.json')
+        validate(dest, fn, 'focused')
+        for original in outputs(p, fn)[:4]:
+            assert original.read_bytes() == (dest/original.name).read_bytes(), original
+
+def view(name, mode='compact'):
+    return (root/name/'all'/f'f.{mode}.patchir_diff').read_text()
+
+assert 'ib %a0+4' in view('fold') and 'ib %a0+8' in view('fold')
+assert 'add nsw' in view('fold')
+for kind in ['volatile','atomic']:
+    text = view('mem-atomic' if kind == 'atomic' else kind)
+    assert 'addr ib' in text and 'load '+kind in text
+assert 'align 4' in view('align') and 'align 1' in view('align')
+assert 'call void @g(ptr addrspace(1) %a0)' in view('space')
+assert 'lifetime' not in view('life-same') and 'lifetime.start.p0(i64 8' in view('life-change')
+assert 'target-cpu' not in view('attr-change') and 'nounwind' in view('attr-change')
+assert r'=str "ac\00"' in view('literal') and 'load.i8' in view('literal', 'focused')
+assert '*2' in view('many-phi') and 'phi.i32 {' in view('many-phi')
+for mode in ('compact','focused'):
+    dest = display(root/'fold', mode)
+    assert set(dest.iterdir()) == set(outputs(dest,'f',mode))
+    assert validate(dest,'f',mode)[0].decode() == view('fold', mode)
+print('ok display views', flush=True)
+
+source, dataset = root/'source', root/'dataset'
+item = source/'project'/'item'
+item.mkdir(parents=True)
+(source/'index.jsonl').write_text('{"folder":"project/item","function":"f"}\n')
+for level in LEVELS:
+    for side, file in [('before','a'),('after','b')]:
+        (item/f'{side}_{level}.ll').write_bytes((root/'fold'/file).read_bytes())
+generate = [sys.executable, scripts/'generate_dataset.py', '--source', source,
+            '--output', dataset, '--binary', binary, '--format', 'all']
+def run(cmd):
+    return subprocess.check_output(cmd, text=True, timeout=60)
+assert 'generated=4' in run(generate)
+assert 'skipped=4' in run(generate)
+files = outputs(dataset/'project/item/O0','f','focused')
+files[-1].write_text('[]')
+assert 'generated=1' in run(generate)
+train, maps = root/'train.jsonl', root/'maps.jsonl'
+export = [sys.executable, scripts/'export_dataset.py', '--source', source,
+          '--dataset', dataset, '--output', train, '--mapping-output', maps]
+run(export)
+record = json.loads(train.read_text())
+assert record['optimization_levels'] == list(LEVELS)
+assert record['patchir_diff'] == view('fold','focused')
+assert len(maps.read_text().splitlines()) == 4
+run(export + ['--no-dedup'])
+previous = train.read_bytes()
+assert len(previous.splitlines()) == 4
+files[2].write_text('+broken\n')
+failure = subprocess.run(export, capture_output=True)
+assert failure.returncode and b'Projection mismatch' in failure.stderr
+assert train.read_bytes() == previous
+print('ok dataset generation, resume, export and corruption checks')
