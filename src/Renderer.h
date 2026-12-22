@@ -86,7 +86,9 @@ string stableInstruction(Inst &i) {
   }
   return s;
 }
+#include "PathNormalizer.h"
 struct Side {
+  PathNormalizer paths;
   Function *f;
   vector<BB *> blocks;
   vector<Inst *> ins;
@@ -131,7 +133,7 @@ struct Side {
   void refreshGlobals() {
     globals.clear();
     for (auto &[name, g] : constants)
-      globals.push_back(printIR(*g));
+      globals.push_back(paths.render(g));
     std::sort(globals.begin(), globals.end());
   }
   // Candidates only rename local values. Clear the changed names in a
@@ -260,7 +262,7 @@ struct ConstantAliases {
         if (g->hasPrivateLinkage() && g->hasGlobalUnnamedAddr() &&
             g->hasName() && !g->hasSection() && !g->hasComdat() &&
             !g->isThreadLocal() && !g->hasMetadata()) {
-          auto text = printIR(*g);
+          auto text = s.paths.render(g);
           string symbol;
           raw_string_ostream os(symbol);
           g->printAsOperand(os, false);

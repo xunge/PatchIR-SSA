@@ -138,8 +138,9 @@ struct Source {
       return;
     for (auto &[key, g] : s.constants)
       globals.push_back(g);
-    std::sort(globals.begin(), globals.end(),
-              [](auto *a, auto *b) { return printIR(*a) < printIR(*b); });
+    std::sort(globals.begin(), globals.end(), [&](auto *a, auto *b) {
+      return s.paths.render(a) < s.paths.render(b);
+    });
     for (auto *g : globals)
       owners.push_back(g);
     owners.push_back(s.f);
@@ -403,7 +404,7 @@ struct Renderer {
       return {};
     auto *f = src.s.f;
     for (auto *g : src.globals) {
-      auto text = printIR(*g);
+      auto text = src.s.paths.render(g);
       auto prefix = ref(g) + " = private unnamed_addr constant ";
       auto k = text.find(" c\"");
       if (text.find(prefix) == 0 && k != string::npos &&

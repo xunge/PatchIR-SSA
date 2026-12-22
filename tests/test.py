@@ -339,3 +339,45 @@ failure = subprocess.run(export, capture_output=True)
 assert failure.returncode and b'Projection mismatch' in failure.stderr
 assert train.read_bytes() == previous
 print('ok dataset generation, resume, export and corruption checks')
+
+# Recreate an old dataset with randomized compiler workspaces and different
+# string symbols. Only O0 and O1 contain source paths.
+def path_ir(build, name, path, callee='log_file'):
+    base = '/tmp/workspace/work/' + build + '/src/'
+    value = path if path.startswith('/') else base + path
+    return (f'source_filename = "{base}main.c"\n'
+            f'@{name} = private unnamed_addr constant [{len(value)+1} x i8] '
+            f'c"{value}\\00", align 1\ndeclare void @{callee}(ptr)\n'
+            + fun(f'call void @{callee}(ptr @{name})\nret i32 0'))
+
+for level, paths in zip(LEVELS, [('t/../lib/rand.h', 't/../lib/rand.h'),
+                                ('old.c', 'new.c'), ('/etc/a', '/etc/b'),
+                                ('/tmp/a.c', '/tmp/b.c')]):
+    (item/f'before_{level}.ll').write_text(path_ir('short', 'str', paths[0]))
+    (item/f'after_{level}.ll').write_text(path_ir('longer-id', 'str.9', paths[1]))
+assert 'generated=4' in run(generate + ['--normalize-paths=off','--force'])
+o0 = dataset/'project/item/O0'
+o2 = dataset/'project/item/O2'
+unchanged = (o2/'f.validation.json').stat().st_mtime_ns
+assert b'/workspace/work/' in validate(o0,'f','full')[0]
+repair = generate + ['--paths-only','--normalize-paths=strict']
+assert 'generated=2 skipped=2 failed=0 empty_after_paths=1' in run(repair)
+assert (o2/'f.validation.json').stat().st_mtime_ns == unchanged
+assert json.loads((dataset/'path-empty.jsonl').read_text())['level'] == 'O0'
+assert json.loads((o0/'f.validation.json').read_text())['diff_disappeared']
+for mode in ('full','compact','focused'):
+    diff, packed = validate(o0,'f',mode)
+    assert not any(line.startswith((b'+', b'-')) for line in diff.splitlines())
+    assert b'/workspace/work/' not in diff and '/workspace/work/' not in json.dumps(packed)
+    assert len(packed['path_normalizations']) == 2
+    assert b'old.c' in validate(o0.parent/'O1','f',mode)[0]
+    assert b'new.c' in validate(o0.parent/'O1','f',mode)[0]
+    assert b'/etc/b' in validate(o2,'f',mode)[0]
+assert 'skipped=4' in run(repair)
+for path in ('../outside.c', 'runtime.conf', 'file.c'):
+    (item/'before_O0.ll').write_text(path_ir('old','str',path,
+                                           'strlen' if path=='file.c' else 'log_file'))
+    proc = subprocess.run([binary,'--before',item/'before_O0.ll','--after',item/'after_O0.ll',
+                           '--out-dir',root/'unsafe','--normalize-paths=strict'],capture_output=True)
+    assert proc.returncode and b'unresolved workspace' in proc.stderr, proc.stderr
+print('ok source paths, incremental repair and empty diffs')

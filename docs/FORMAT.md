@@ -37,3 +37,11 @@ iterations.csv 汇总六轮。added 与 deleted 为增删物理行，total 为�
 压缩映射版本 1 使用 `runs` 记录 `[before, after, 连续长度]`，整数代表指令索引，空值代表缺失。其余列按原 pairs 顺序存储，`kind`、`before_opcode`、`after_block` 引用同一字典。其他报告数组原样保留。`view.aliases` 从短名指向完整名称，局部名不带百分号。`view` 还记录折叠对数及精简增删行总数。`scripts/export_dataset.py` 的 `unpack_mapping` 可恢复原映射对象。
 
 导出器校验行投影并解包映射。读取 all 时还比较原映射和解包结果，按行区间重建 focused 并检查所有增删行。训练 JSONL 每条含 `folder`、`function`、`optimization_levels`、`format`、`patchir_diff`，遍历优化级别列表即可展开。可选映射流每个优化级别一条，以 `folder`、`function` 和 `level` 关联，`mapping` 是压缩映射对象。仅生成 full 时没有压缩映射。
+
+## 源码路径规范化
+
+默认 `--normalize-paths auto`。按各侧 LLVM 的 `source_filename` 识别 `/workspace/work/<构建目录>/src/`，批处理还通过 `--file-before`、`--file-after` 传入索引里的项目相对文件名。仅在已识别根目录内，对符合条件、直接传入调用的私有匿名地址 C 字符串做相对路径显示。保留文件名、目录层次、行号和终止零字节。通过内部偏移访问、部分内存或字符串操作、越出根目录等情况保留原值。该规则用于消除已知构建环境的差异，无法证明字符串来自宏，也不覆盖任意本机绝对路径。
+
+常量对齐和三种视图使用相同的规范化表示，Full 的数组长度按显示内容计算。LLVM 模块和输入文件保持原值，往返检查使用原始全局定义。需要原始路径差异时使用 `--normalize-paths off`。`strict` 会拒绝仍含已知工作区标记且不能安全处理的字符串。
+
+两种映射中的可选 `path_normalizations` 记录侧别、原始符号、对齐后符号和相对路径。验证报告中的 `normalized_paths` 统计两侧合计的规范化常量数，`unresolved_paths` 表示仍有工作区路径未处理，`empty_diff` 表示 Full 没有增删行。增量生成时 `diff_disappeared` 标记本次从有变化变为无变化的任务。空差异保留上下文，导出器不会自动过滤。

@@ -61,7 +61,13 @@ void process(Function *a, Function *b) {
   using Clock = std::chrono::steady_clock;
   auto start = Clock::now();
   Side x(a), y(b);
+  x.paths.collect(a, sourceBefore.getValue(), x.constants);
+  y.paths.collect(b, sourceAfter.getValue(), y.constants);
   ConstantAliases aliases(x, y);
+  json::Array normalized;
+  x.paths.record(normalized, "before", x.constants);
+  y.paths.record(normalized, "after", y.constants);
+  auto pathCount = normalized.size();
   Matcher match(x, y);
   Map m = match.run();
   string path = dir.getValue() + "/" + safe((a ? a : b)->getName()) + ".";
@@ -145,6 +151,8 @@ void process(Function *a, Function *b) {
                       {"review_after", std::move(review)},
                       {"layout_shifts", layoutShifts(y, m)},
                       {"moved_regions", movedRegions(x, y, m)}};
+  if (pathCount)
+    report["path_normalizations"] = std::move(normalized);
   if (outputFormat != "full") {
     auto meta = compact::views(path, x, y, m, d);
     save(path + "compact.mapping.json",
@@ -187,6 +195,11 @@ void process(Function *a, Function *b) {
   if (outputFormat != "full") {
     validation["format"] = outputFormat.getValue();
     validation["view_projection"] = true;
+  }
+  if (pathCount || x.paths.unresolved || y.paths.unresolved) {
+    validation["normalized_paths"] = pathCount;
+    validation["unresolved_paths"] = x.paths.unresolved || y.paths.unresolved;
+    validation["empty_diff"] = !d.cost();
   }
   save(path + "validation.json", jsonText(std::move(validation)));
   if (mapping)

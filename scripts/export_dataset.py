@@ -43,6 +43,8 @@ def unpack_mapping(packed):
         raise ValueError("Incomplete mapping")
     result = {key: packed[key] for key in ("constants", "layout_shifts", "moved_regions",
                                             "review_after")}
+    if "path_normalizations" in packed:
+        result["path_normalizations"] = packed["path_normalizations"]
     result["pairs"] = pairs
     return result
 

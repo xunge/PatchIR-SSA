@@ -45,3 +45,17 @@ python3 scripts/export_dataset.py --dataset output/views-1000 --limit 1000 \
 两个 Python 脚本都可用 `--source ../patch-dataset` 指定含有 `index.jsonl` 的输入目录，`--limit` 按索引中的样本计数，每个样本包含 O0 到 O3。重跑会跳过已验证且所需文件齐全的任务。输入或程序变化后使用新目录或加 `--force`。建议不同格式分目录存放，重新生成不会清理其他格式的旧文件。
 
 导出只选一种视图，默认 `focused`。导出路径应在输入和生成目录之外。`.zst` 需要安装 zstd 命令行工具，改用 `.jsonl` 可输出普通文本。默认合并单个样本内完全相同的 diff，`--no-dedup` 可逐优化级别导出。详见[格式说明](docs/FORMAT.md)。
+
+## 增量规范化已有数据的源码路径
+
+等原生成进程结束后执行以下命令。编译时避免覆盖正在使用的二进制，可用 `scripts/build.sh build-next` 和 `--binary build-next/patchir`。
+
+```bash
+python3 scripts/generate_dataset.py --source ../patch-dataset \
+  --output ../patchir-dataset --format all --normalize-paths strict \
+  --jobs 16 --timeout 600 --retry-timeouts
+```
+
+这会检查已验证任务的 Full Diff，包括未变的字符串定义。重新生成包含工作区路径的任务，同时补齐缺失或未通过验证的任务。不要加 `--force`。本轮失败记录写入 `failures.jsonl`，保留旧记录时请事先备份。
+
+若只处理已有且通过验证的三视图任务，可再加 `--paths-only`。该模式不会补齐缺失任务，遇到无法规范化的工作区字符串时保留原结果，另写 `path-failures.jsonl`。两种模式都会保留修复后没有增删行的任务，将从有增删变为无增删的记录追加到 `path-empty.jsonl`。每条记录对应一个样本的一个优化级别。
