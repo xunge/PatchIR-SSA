@@ -1,3 +1,6 @@
+#include "Joint.h"
+
+#include "Evidence.h"
 Lines tokens(const Diff &d, char sign) {
   Lines out;
   for (auto &l : d.lines)
@@ -57,8 +60,15 @@ struct Optimizer {
     for (auto *i : y.ins)
       if (auto *a = lookup(m, i)) {
         ssa += !i->getType()->isVoidTy();
-        confidence += sunk(a, i, m) ? 40 : ma.inst(cast<Inst>(a), i, m);
+        confidence += sunk(a, i, m) ? 40 : ma.inst(cast<Inst>(a), i, m, true);
       }
+    if (level >= 4) {
+      // Repeated evidence can outweigh a coincidentally equal byte offset.
+      for (auto &[key, accesses] : shiftGroups(y, m))
+        if (accesses.size() >= 3)
+          confidence += 32 * int(accesses.size());
+      confidence -= 96 * int(unsupportedPairs(y, m).size());
+    }
     return std::make_tuple(d.cost(), -confidence, -ssa, -bb, edits(d));
   }
   // Run last so replacements never displace exact matches or influence
@@ -90,6 +100,81 @@ struct Optimizer {
       }
       if (--budget == 0)
         break;
+    }
+  }
+  // A group of speculative matches can be introduced even in the last
+  // search round. Reconsider them together before opcode replacements.
+  void refineStorage() {
+    auto weak = unsupportedPairs(y, best);
+    if (weak.empty())
+      return;
+    Map filtered = best;
+    for (auto *q : weak)
+      filtered.erase(q);
+    auto score = rank(best, Diff(l, render(best)));
+    auto consider = [&](Map candidate) {
+      for (auto it = candidate.begin(); it != candidate.end();) {
+        auto [b, a] = *it;
+        if (a->getValueID() != b->getValueID() && !sunk(a, b, candidate))
+          it = candidate.erase(it);
+        else
+          ++it;
+      }
+      auto right = render(candidate);
+      Diff d(l, right);
+      validateDiff(l, right, d);
+      ++tried;
+      auto next = rank(candidate, d);
+      if (next < score) {
+        score = next;
+        best = std::move(candidate);
+        ++accepted;
+        ma.log.push_back("improved storage cost " + number(d.cost()));
+      }
+    };
+    consider(filtered);
+    // Reassign released slots by allocated type and aligned consumers.
+    vector<Edge> edges;
+    std::set<Value *> used;
+    for (auto &[b, a] : filtered)
+      used.insert(a);
+    for (auto *q : weak)
+      if (auto *b = dyn_cast<AllocaInst>(q))
+        for (auto *p : x.ins)
+          if (auto *a = dyn_cast<AllocaInst>(p))
+            if (!used.count(a) &&
+                same(filtered, a->getParent(), b->getParent()) &&
+                ma.g.key[a] == ma.h.key[b] &&
+                layoutType(a->getAllocatedType()) ==
+                    layoutType(b->getAllocatedType()))
+              edges.push_back(
+                  {ma.inst(a, b, filtered, true), x.id[a], y.id[b]});
+    if (!edges.empty()) {
+      selectEdges(edges, x.ins, y.ins, filtered);
+      consider(filtered);
+      // A batch can hide a better individual choice among repeated slots.
+      int remaining = 16;
+      for (auto edge : edges) {
+        auto *a = x.ins[edge.i], *b = y.ins[edge.j];
+        if (lookup(best, b) == a ||
+            llvm::any_of(best, [&](const auto &kv) { return kv.second == a; }))
+          continue;
+        Map single = best;
+        single[b] = a;
+        consider(std::move(single));
+        if (!--remaining)
+          break;
+      }
+    }
+    int budget = 16;
+    for (auto *q : weak) {
+      if (!budget--)
+        break;
+      if (lookup(best, q)) {
+        Map single = best;
+        single.erase(q);
+        consider(std::move(single));
+      }
     }
   }
   void run() {
@@ -124,6 +209,8 @@ struct Optimizer {
           ma.log.push_back("improved " + label);
         }
       };
+      if (level >= 4 && round < 3)
+        jointSearch(ma, m, attempt);
       for (auto *b : y.blocks)
         if (!m.count(b) && !b->isEntryBlock()) {
           for (auto *q : y.blocks)
@@ -287,6 +374,8 @@ struct Optimizer {
         break;
       accepted++;
     }
+    if (level >= 4)
+      refineStorage();
     if (level >= 2)
       alignReplacements();
   }

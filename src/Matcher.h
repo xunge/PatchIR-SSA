@@ -177,7 +177,7 @@ struct Matcher {
         w += 3 * (v->getParent() == a);
     return w;
   }
-  int inst(Inst *a, Inst *b, const Map &m) {
+  int inst(Inst *a, Inst *b, const Map &m, bool detailed = false) {
     if (g.key[a] != h.key[b])
       return -1000;
     int w = 24 * same(m, a->getParent(), b->getParent());
@@ -193,9 +193,33 @@ struct Matcher {
         if (!pa.empty() && !pb.empty())
           w += pa.substr(pa.rfind(',')) == pb.substr(pb.rfind(',')) ? 12 : -8;
       }
-      if (auto *ca = dyn_cast<CallBase>(a))
-        w += 12 * same(m, ca->getCalledOperand(),
-                       cast<CallBase>(b)->getCalledOperand());
+      if (auto *ca = dyn_cast<CallBase>(a)) {
+        auto *cb = cast<CallBase>(b);
+        if (same(m, ca->getCalledOperand(), cb->getCalledOperand()))
+          w += 12;
+        else if (detailed) {
+          // Permit a renamed API when the signature and uses support it.
+          w -=
+              printIR(*ca->getFunctionType()) == printIR(*cb->getFunctionType())
+                  ? 8
+                  : 28;
+        }
+      }
+      if (detailed) {
+        if (auto *alloc = dyn_cast<AllocaInst>(a)) {
+          auto *other = cast<AllocaInst>(b);
+          w += alloc->getAlign() == other->getAlign() ? 4 : -4;
+          w += printIR(*alloc->getAllocatedType()) ==
+                       printIR(*other->getAllocatedType())
+                   ? 24
+                   : -28;
+        }
+        if (auto *st = dyn_cast<StoreInst>(a))
+          w += same(m, st->getPointerOperand(),
+                    cast<StoreInst>(b)->getPointerOperand())
+                   ? 6
+                   : -4;
+      }
     }
     if (auto *c = dyn_cast<CmpInst>(a))
       w += 5 * (c->getPredicate() == cast<CmpInst>(b)->getPredicate());

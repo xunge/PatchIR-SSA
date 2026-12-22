@@ -22,7 +22,20 @@ Lines canonical(Function &f, const Function *original = nullptr) {
     for (auto &b : *original) {
       auto it = blocks.find(b.getName());
       check(it != blocks.end(), "block missing after parsing");
-      walk(it->second);
+      // Undo only PHI display order before the structural comparison.
+      auto *copy = it->second;
+      std::map<StringRef, PHINode *> phis;
+      for (auto &p : copy->phis())
+        phis.emplace(p.getName(), &p);
+      auto *first = copy->getFirstNonPHI();
+      for (auto &p : b.phis()) {
+        auto found = phis.find(p.getName());
+        check(found != phis.end(), "PHI missing after parsing");
+        found->second->moveBefore(first);
+        phis.erase(found);
+      }
+      check(phis.empty(), "extra PHI after parsing");
+      walk(copy);
     }
   } else {
     for (auto &b : f)
@@ -54,7 +67,8 @@ Lines canonical(Function &f, const Function *original = nullptr) {
           pairs.push_back(operand(p->getIncomingBlock(j)) + "=" +
                           operand(p->getIncomingValue(j)));
         std::sort(pairs.begin(), pairs.end());
-        result.push_back(operand(p) + " = phi " + join(pairs));
+        auto text = stableInstruction(*p);
+        result.push_back(text.substr(0, text.find(" [ ")) + " " + join(pairs));
       } else
         result.push_back(stableInstruction(i));
     }
@@ -186,13 +200,27 @@ bool sunk(Value *old, Value *now, const Map &m) {
 // Correspondence only: the original opcodes remain in both IR streams.
 unsigned replacementFamily(unsigned op) {
   switch (op) {
-  case Inst::SExt: case Inst::ZExt: return Inst::SExt;
-  case Inst::Add: case Inst::Sub: return Inst::Add;
-  case Inst::SDiv: case Inst::UDiv: return Inst::SDiv;
-  case Inst::SRem: case Inst::URem: return Inst::SRem;
-  case Inst::AShr: case Inst::LShr: return Inst::AShr;
-  case Inst::And: case Inst::Or: case Inst::Xor: return Inst::And;
-  default: return 0;
+  case Inst::SExt:
+  case Inst::ZExt:
+    return Inst::SExt;
+  case Inst::Add:
+  case Inst::Sub:
+    return Inst::Add;
+  case Inst::SDiv:
+  case Inst::UDiv:
+    return Inst::SDiv;
+  case Inst::SRem:
+  case Inst::URem:
+    return Inst::SRem;
+  case Inst::AShr:
+  case Inst::LShr:
+    return Inst::AShr;
+  case Inst::And:
+  case Inst::Or:
+  case Inst::Xor:
+    return Inst::And;
+  default:
+    return 0;
   }
 }
 

@@ -93,13 +93,14 @@ struct Side {
   Names base;
   std::map<Value *, int> id;
   Lines globals;
+  std::map<string, GlobalVariable *> constants;
   int phis = 0;
   explicit Side(Function *func) : f(func) {
     if (!f)
       return;
     for (auto &a : f->args())
       base[&a] = "a" + number(a.getArgNo());
-    std::set<string> gs;
+
     for (auto &b : *f) {
       int k = blocks.size(), j = 0;
       id[&b] = k;
@@ -122,11 +123,16 @@ struct Side {
           if (auto *g = dyn_cast<GlobalVariable>(v))
             if (g->isConstant() && g->hasInitializer() &&
                 isa<ConstantDataSequential>(g->getInitializer()))
-              gs.insert(printIR(*g));
+              constants.emplace(g->getName().str(), g);
         }
       }
     }
-    globals.assign(gs.begin(), gs.end());
+  }
+  void refreshGlobals() {
+    globals.clear();
+    for (auto &[name, g] : constants)
+      globals.push_back(printIR(*g));
+    std::sort(globals.begin(), globals.end());
   }
   Names assign(const Map &m, Side *old) {
     Names n;
@@ -150,6 +156,7 @@ struct Side {
     out.push_back(expandAttributes(head, f->getAttributes().getFnAttrs()));
     for (auto *b : order) {
       out.push_back(b->getName().str() + ":");
+      size_t first = out.size();
       for (auto &i : *b) {
         string s = stableInstruction(i);
         if (auto *p = dyn_cast<PHINode>(&i)) {
@@ -179,9 +186,62 @@ struct Side {
           s.erase(0, pos + 1);
         }
       }
+      // PHIs execute simultaneously. Never sort ordinary instructions.
+      std::sort(out.begin() + first,
+                out.begin() + first +
+                    std::distance(b->phis().begin(), b->phis().end()));
     }
     out.push_back("}");
     return out;
+  }
+};
+// Rename in the cloned modules so constant expressions and PHIs also see
+// the aliases. Restore original names before processing the next function.
+struct ConstantAliases {
+  vector<std::pair<GlobalVariable *, string>> saved;
+  json::Array rows;
+  ConstantAliases(Side &x, Side &y) {
+    auto group = [](Side &s) {
+      std::map<string, vector<GlobalVariable *>> groups;
+      for (auto &[name, g] : s.constants)
+        if (g->hasPrivateLinkage() && g->hasGlobalUnnamedAddr() &&
+            g->hasName() && !g->hasSection() && !g->hasComdat() &&
+            !g->isThreadLocal() && !g->hasMetadata()) {
+          auto text = printIR(*g);
+          string symbol;
+          raw_string_ostream os(symbol);
+          g->printAsOperand(os, false);
+          groups[text.substr(symbol.size())].push_back(g);
+        }
+      return groups;
+    };
+    auto left = group(x), right = group(y);
+    int serial = 0;
+    for (auto &[key, values] : left) {
+      if (values.size() != 1 || right[key].size() != 1)
+        continue;
+      auto *a = values.front(), *b = right[key].front();
+      if (a->getName() == b->getName())
+        continue;
+      string alias;
+      do {
+        alias = "patchir.const." + number(serial++);
+      } while (a->getParent()->getNamedValue(alias) ||
+               b->getParent()->getNamedValue(alias));
+      rows.push_back(json::Object{{"name", alias},
+                                  {"before", a->getName().str()},
+                                  {"after", b->getName().str()}});
+      for (auto *g : {a, b}) {
+        saved.emplace_back(g, g->getName().str());
+        g->setName(alias);
+      }
+    }
+    x.refreshGlobals();
+    y.refreshGlobals();
+  }
+  ~ConstantAliases() {
+    for (auto &[g, name] : saved)
+      g->setName(name);
   }
 };
 struct Diff {

@@ -6,6 +6,7 @@
 #include <llvm/Analysis/LoopInfo.h>
 #include <llvm/Analysis/PostDominators.h>
 #include <llvm/IR/DebugInfo.h>
+#include <llvm/IR/IntrinsicInst.h>
 #include <llvm/IR/Verifier.h>
 #include <llvm/IRReader/IRReader.h>
 #include <llvm/Passes/PassBuilder.h>
@@ -17,6 +18,7 @@
 #include <llvm/Transforms/Utils/Mem2Reg.h>
 #include <map>
 #include <numeric>
+#include <optional>
 #include <set>
 #include <sys/resource.h>
 using namespace llvm;

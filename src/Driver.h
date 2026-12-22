@@ -55,6 +55,7 @@ void process(Function *a, Function *b) {
   using Clock = std::chrono::steady_clock;
   auto start = Clock::now();
   Side x(a), y(b);
+  ConstantAliases aliases(x, y);
   Matcher match(x, y);
   Map m = match.run();
   string path = dir.getValue() + "/" + safe((a ? a : b)->getName()) + ".";
@@ -129,8 +130,15 @@ void process(Function *a, Function *b) {
     inv[kv.second] = kv.first;
   dump(y, m, false);
   dump(x, inv, true);
+  json::Array review;
+  for (auto *q : unsupportedPairs(y, m))
+    review.push_back("i" + number(y.id.at(q)));
   save(path + "mapping.json",
-       jsonText(json::Object{{"pairs", std::move(rows)}}));
+       jsonText(json::Object{{"pairs", std::move(rows)},
+                             {"constants", std::move(aliases.rows)},
+                             {"review_after", std::move(review)},
+                             {"layout_shifts", layoutShifts(y, m)},
+                             {"moved_regions", movedRegions(x, y, m)}}));
   if (::cfg)
     save(path + "cfg.json",
          jsonText(json::Object{{"before", describe(match.g)},

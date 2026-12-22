@@ -112,3 +112,69 @@ for old, new in [('add','sub'), ('sdiv','udiv'), ('srem','urem'), ('ashr','lshr'
 case('different-input', a, a.replace('add i32 %x, 1','sub i32 %x, 2'), 'new_v')
 case('different-family', a, a.replace('add','mul'), 'new_v')
 case('different-use', a, a.replace('add','sub').replace('ret i32 %t','ret i32 %x'), 'new_v')
+
+# PHI display order is independent of incoming edge order and instruction order.
+phix = '%x1 = phi i32 [ 1, %yes ], [ 0, %no ]'
+phiy = '%y1 = phi i32 [ 4, %yes ], [ 2, %no ]'
+phis = br.replace('%t = phi i32 [ 1, %yes ], [ 0, %no ]',
+                  phix + '\n' + phiy + '\n%t = sub i32 %x1, %y1')
+case('parallel-phi', phis, phis.replace(phix+'\n'+phiy, phiy+'\n'+phix))
+
+def mapping(path):
+    return json.loads((path/'f.mapping.json').read_text())
+
+private = s.replace('private constant', 'private unnamed_addr constant')
+alias = case('constant-alias', private, private.replace('@s', '@t'))
+assert mapping(alias)['constants'] == [
+    {'before':'s', 'after':'t', 'name':'patchir.const.0'}]
+case('address-significant', s, s.replace('@s', '@t'), '@t')
+case('constant-content', private, private.replace('@s','@t').replace('"ab"','"ac"'), 'ac')
+collision = '@patchir.const.0 = global i32 0\n' + private
+assert mapping(case('alias-collision', collision, collision.replace('@s','@t')))['constants'][0]['name']=='patchir.const.1'
+
+def copies(start):
+    body = []
+    for j in range(6):
+        body.extend([f'%src{j} = getelementptr inbounds i8, ptr %p, i64 {start+8*j}',
+                     f'%val{j} = load ptr, ptr %src{j}',
+                     f'%dst{j} = getelementptr inbounds i8, ptr %q, i64 {start+8*j}',
+                     f'store ptr %val{j}, ptr %dst{j}'])
+    return fun('\n'.join(body+['ret i32 0']), 'ptr %p, ptr %q')
+
+copies_case = case('layout-shift', copies(40), copies(16), 'addr.inbounds')
+shifts = mapping(copies_case)['layout_shifts']
+assert len(shifts)==2 and all(g['delta']==-24 and len(g['accesses'])==6 for g in shifts)
+assert all('addr.inbounds' in line for line in audit(copies_case).splitlines())
+
+def switch_fields(first, second):
+    return fun(f'''switch i32 %x, label %done [ i32 1, label %one i32 2, label %two ]
+one:
+%p1 = getelementptr inbounds i8, ptr %p, i64 {first}
+store i8 0, ptr %p1
+br label %done
+two:
+%p2 = getelementptr inbounds i8, ptr %p, i64 {second}
+store i8 0, ptr %p2
+br label %done
+done:
+ret i32 0''','i32 %x, ptr %p')
+
+switch_pair = case('switch-edge',switch_fields(4,8),switch_fields(8,12),'addr.inbounds')
+assert 'label' not in audit(switch_pair)
+
+part1 = 'left:\ncall void @left_call()\nbr label %a1\na1:\nret i32 1\n'
+part2 = 'right:\ncall void @right_call()\nbr label %a2\na2:\nret i32 2\n'
+def regions(first,second):
+    return ('declare void @left_call()\ndeclare void @right_call()\n'
+            + fun('br i1 %c, label %left, label %right\n'+first+second, 'i1 %c'))
+
+moved = case('moved-regions',regions(part1,part2),regions(part2,part1))
+assert len(mapping(moved)['moved_regions'])==2
+
+# Opaque pointers with no common use must not inherit a slot by position.
+unused = fun('%slot = alloca i64, align 8\nret i32 0')
+case('unrelated-alloca', unused, unused.replace('alloca i64','alloca ptr'), 'new_v')
+used = 'declare void @consume(ptr)\n' + unused.replace('ret i32 0','call void @consume(ptr %slot)\nret i32 0')
+assert 'new_v' not in audit(case('migrated-alloca',used,used.replace('alloca i64','alloca i32'),'alloca i32'))
+other = 'declare i32 @h(i64)\n' + fun('%t = call i32 @h(i64 4)\nret i32 0')
+case('unrelated-call',call.replace('ret i32 %t','ret i32 0'),other,'new_v')
